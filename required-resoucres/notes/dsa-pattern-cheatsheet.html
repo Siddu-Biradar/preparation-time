@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Pattern Master Cheat Sheet - Prediction, Hints, Gotchas</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fffdf8;
+      --ink: #1d1d1b;
+      --muted: #5c584f;
+      --line: #d8d0c3;
+      --accent: #1a5276;
+      --accent-soft: #d6eaf8;
+      --warn: #7a3a12;
+      --warn-soft: #f7e7dd;
+      --ok: #1f6f43;
+      --ok-soft: #e8f5ee;
+      --code: #f3efe7;
+      --lav: #ece6ff;
+      --lav-ink: #4a2f90;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.56;
+      font-size: 11.2pt;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--paper);
+      padding: 28px 34px 42px;
+    }
+    h1, h2, h3 {
+      margin: 0 0 8px;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.2;
+      color: #1a2530;
+    }
+    h1 { font-size: 29pt; margin-bottom: 10px; letter-spacing: -0.02em; }
+    h2 { font-size: 18.6pt; margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line); }
+    h3 { font-size: 13.6pt; margin-top: 16px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 5px; }
+    code, pre {
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 9.5pt;
+    }
+    pre {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.43;
+      margin: 10px 0 12px;
+    }
+    code {
+      background: var(--code);
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 15px;
+      font-size: 10.1pt;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #eaf2f8;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 700;
+    }
+    .hero {
+      padding: 16px 16px 13px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%);
+      border-radius: 13px;
+      margin-bottom: 20px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      margin-bottom: 10px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill {
+      display: inline-block;
+      border: 1px solid #b7d2e5;
+      background: var(--accent-soft);
+      color: #1a3d5c;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 9.1pt;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .toc {
+      background: #f9f7f3;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #f0f7fc;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 10px 0 14px;
+    }
+    .warning {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .success {
+      border-left-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .purple {
+      border-left-color: var(--lav-ink);
+      background: var(--lav);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 12px 10px;
+      background: #fff;
+    }
+    .card h3 { margin-top: 0; font-size: 12.6pt; }
+    .k {
+      display: inline-block;
+      font-size: 8.3pt;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-right: 5px;
+    }
+    .k-use { background: #d7ebf8; color: #10466a; }
+    .k-hint { background: #fff2c7; color: #7b5a00; }
+    .k-gotcha { background: #f9d9d9; color: #7f1d1d; }
+    .k-problems { background: #d8f4e5; color: #14532d; }
+    .k-template { background: #ece6ff; color: #4a2f90; }
+    .formula {
+      background: #eef4f8;
+      border: 1px solid #d1dbe4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 9.45pt;
+    }
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cards-3 .card { padding: 10px 10px 8px; }
+    .cards-3 h3 { font-size: 11.5pt; }
+    .nav-links {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 28px;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    @media (max-width: 980px) {
+      .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      main { padding: 20px 18px 30px; }
+      .grid, .cards-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>DSA Pattern Master Cheat Sheet</h1>
+  <p class="subtitle">For interviews: pattern prediction -> template -> invariants -> gotchas -> high-frequency problems</p>
+  <div class="pill-row">
+    <span class="pill">24 Core Patterns</span>
+    <span class="pill">Pattern Prediction Flow</span>
+    <span class="pill">Hints That Interviewers Expect</span>
+    <span class="pill">Most Common Trap Cases</span>
+    <span class="pill">Problem Bank By Pattern</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents</strong>
+  <ol>
+    <li><a href="#predictor">Pattern Prediction Engine (30-second method)</a></li>
+    <li><a href="#matrix">Master Matrix (Pattern -> Trigger -> Invariant -> Complexity)</a></li>
+    <li><a href="#templates">Universal Templates (pseudo-code skeletons)</a></li>
+    <li><a href="#patterns">24 Pattern Cards (hints, gotchas, representative problems)</a></li>
+    <li><a href="#interview">Interview Playbook (what to say before coding)</a></li>
+    <li><a href="#mistakes">Top 20 mistakes and fixes</a></li>
+    <li><a href="#revision">14-day revision and mock plan</a></li>
+  </ol>
+</div>
+
+<h2 id="predictor">1. Pattern Prediction Engine (30-second method)</h2>
+<p>When you read a problem, do not jump to coding. Run this checklist quickly and speak it aloud.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>Decision Tree</h3>
+    <ol>
+      <li>Contiguous range? -> Sliding Window / Prefix Sum.</li>
+      <li>Sorted or sortable with pair relation? -> Two Pointers / Binary Search / Intervals.</li>
+      <li>Need first greater/smaller to left/right? -> Monotonic Stack.</li>
+      <li>Need rolling max/min in window? -> Monotonic Deque.</li>
+      <li>Need top-k / kth / live best candidate? -> Heap / Quickselect.</li>
+      <li>Need shortest path in unweighted graph/grid? -> BFS.</li>
+      <li>Need weighted shortest path? -> Dijkstra (non-negative), Bellman-Ford (negative).</li>
+      <li>Need dependency ordering? -> Topological Sort.</li>
+      <li>Need dynamic connectivity? -> Union-Find.</li>
+      <li>Need all combinations with constraints? -> Backtracking.</li>
+      <li>Overlapping subproblems with optimal value/count? -> DP.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Keyword Triggers (high-frequency)</h3>
+    <ul>
+      <li><strong>"Longest/Shortest subarray/substring"</strong> -> Sliding Window or Prefix Sum + HashMap.</li>
+      <li><strong>"Exactly K"</strong> -> atMost(K) - atMost(K-1) trick (window/frequency).</li>
+      <li><strong>"Next greater/smaller"</strong> -> Monotonic Stack.</li>
+      <li><strong>"Merge overlapping meetings"</strong> -> Intervals + sort by start.</li>
+      <li><strong>"Can finish all courses"</strong> -> Topological Sort.</li>
+      <li><strong>"Kth largest/smallest"</strong> -> Heap or Quickselect.</li>
+      <li><strong>"Count ways"</strong> -> DP counting transition.</li>
+      <li><strong>"Minimum cost to reach"</strong> -> Graph shortest path.</li>
+      <li><strong>"Prefix / dictionary"</strong> -> Trie.</li>
+      <li><strong>"Range query + update"</strong> -> Fenwick / Segment Tree.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout success">
+  <strong>Best opening line in interview:</strong> "Brute force is O(n^2). Constraint suggests repeated window/neighbor/priority operation, so I can maintain invariant X and reduce to O(n) or O(n log n)."
+</div>
+
+<h2 id="matrix">2. Master Matrix</h2>
+<table>
+  <tr><th>Pattern</th><th>Trigger</th><th>Core Invariant</th><th>Complexity</th></tr>
+  <tr><td>Two Pointers</td><td>Sorted pairs or symmetric checks</td><td>Move one pointer to improve objective monotonically</td><td>O(n)</td></tr>
+  <tr><td>Sliding Window</td><td>Contiguous constraints</td><td>Window validity preserved while expanding/shrinking</td><td>O(n)</td></tr>
+  <tr><td>Prefix Sum + Map</td><td>Subarray sum/count</td><td>prefix[j]-prefix[i]=target relation</td><td>O(n)</td></tr>
+  <tr><td>Binary Search</td><td>Monotonic feasible function</td><td>Answer space halves each step</td><td>O(log n)*check</td></tr>
+  <tr><td>Fast-Slow</td><td>Cycle/middle detection</td><td>Speed gap reveals meeting properties</td><td>O(n)</td></tr>
+  <tr><td>Intervals</td><td>Overlap/merge/schedule</td><td>After sorting, local merge is globally safe</td><td>O(n log n)</td></tr>
+  <tr><td>Monotonic Stack</td><td>Next greater/smaller</td><td>Stack keeps monotonic order</td><td>O(n)</td></tr>
+  <tr><td>Monotonic Deque</td><td>Window max/min</td><td>Deque stores candidate indices in sorted value order</td><td>O(n)</td></tr>
+  <tr><td>Heap</td><td>Top-k / dynamic minimum</td><td>Root is current best by comparator</td><td>O(n log k) / O(log n)</td></tr>
+  <tr><td>Quickselect</td><td>Kth element</td><td>Partition places pivot to final index</td><td>Avg O(n)</td></tr>
+  <tr><td>BFS</td><td>Unweighted shortest path</td><td>First visit gives minimum distance</td><td>O(V+E)</td></tr>
+  <tr><td>DFS</td><td>Traversal/components</td><td>Explore full branch before backtracking</td><td>O(V+E)</td></tr>
+  <tr><td>Topo Sort</td><td>DAG order</td><td>Only indegree 0 nodes are schedulable now</td><td>O(V+E)</td></tr>
+  <tr><td>Union-Find</td><td>Connectivity queries</td><td>Each node points to representative root</td><td>~O(alpha(n))</td></tr>
+  <tr><td>Dijkstra</td><td>Weighted shortest path (>=0)</td><td>Popped node has finalized shortest distance</td><td>O((V+E)logV)</td></tr>
+  <tr><td>Bellman-Ford</td><td>Negative edges</td><td>V-1 relaxations guarantee shortest distances</td><td>O(VE)</td></tr>
+  <tr><td>Floyd-Warshall</td><td>All-pairs shortest path</td><td>dp[i][j] through intermediates [0..k]</td><td>O(V^3)</td></tr>
+  <tr><td>Backtracking</td><td>Generate all valid choices</td><td>State restored after each recursive branch</td><td>Exponential</td></tr>
+  <tr><td>DP 1D/2D</td><td>Overlapping subproblems</td><td>State transition from smaller states</td><td>Varies</td></tr>
+  <tr><td>Greedy</td><td>Local best may be global best</td><td>Exchange argument maintains optimality</td><td>Often O(n log n)</td></tr>
+  <tr><td>Trie</td><td>Prefix operations</td><td>Each level is one character decision</td><td>O(L)</td></tr>
+  <tr><td>Fenwick Tree</td><td>Prefix/range sum + updates</td><td>BIT stores partial powers-of-two ranges</td><td>O(log n)</td></tr>
+  <tr><td>Segment Tree</td><td>General range query/update</td><td>Node aggregates exact interval</td><td>O(log n)</td></tr>
+  <tr><td>Line Sweep</td><td>Events over coordinates/time</td><td>Process events in sorted order</td><td>O(n log n)</td></tr>
+</table>
+
+<h2 id="templates">3. Universal Templates</h2>
+
+<div class="cards-3">
+  <div class="card">
+    <h3>Sliding Window</h3>
+<pre><code>l = 0
+for r in range(n):
+    add(a[r])
+    while window_invalid:
+        remove(a[l])
+        l += 1
+    update_answer(l, r)</code></pre>
+  </div>
+  <div class="card">
+    <h3>Binary Search on Answer</h3>
+<pre><code>lo, hi = min_ans, max_ans
+while lo &lt; hi:
+    mid = lo + (hi-lo)//2
+    if feasible(mid):
+        hi = mid
+    else:
+        lo = mid + 1
+return lo</code></pre>
+  </div>
+  <div class="card">
+    <h3>Prefix Sum + HashMap</h3>
+<pre><code>cnt = {0:1}
+prefix = 0
+ans = 0
+for x in nums:
+    prefix += x
+    ans += cnt.get(prefix-k, 0)
+    cnt[prefix] = cnt.get(prefix, 0) + 1</code></pre>
+  </div>
+  <div class="card">
+    <h3>Monotonic Stack</h3>
+<pre><code>stack = []  # indices
+for i in range(n):
+    while stack and a[stack[-1]] &lt;= a[i]:
+        j = stack.pop()
+        solve(j, i)
+    stack.append(i)</code></pre>
+  </div>
+  <div class="card">
+    <h3>BFS (Shortest Steps)</h3>
+<pre><code>q = deque([src])
+dist[src] = 0
+while q:
+    u = q.popleft()
+    for v in nbrs(u):
+        if v not visited:
+            visited.add(v)
+            dist[v] = dist[u] + 1
+            q.append(v)</code></pre>
+  </div>
+  <div class="card">
+    <h3>Backtracking</h3>
+<pre><code>def dfs(state):
+    if done(state):
+        ans.append(copy(state))
+        return
+    for choice in choices(state):
+        apply(choice)
+        dfs(state)
+        undo(choice)</code></pre>
+  </div>
+</div>
+
+<h2 id="patterns">4. 24 Pattern Cards (Hints + Gotchas + Problem Map)</h2>
+
+<div class="grid">
+  <div class="card">
+    <h3>1) Two Pointers</h3>
+    <p><span class="k k-use">Use</span> Sorted arrays, pair target, symmetric checks.</p>
+    <p><span class="k k-template">Template</span> <code>l=0, r=n-1; while l&lt;r: adjust pointer based on compare(nums[l], nums[r], target)</code>.</p>
+    <p><span class="k k-hint">Hint</span> Move the pointer that helps reduce error toward target.</p>
+    <p><span class="k k-gotcha">Gotcha</span> In 3Sum/4Sum skip duplicates carefully at each fixed layer.</p>
+    <p><span class="k k-problems">Problems</span> Two Sum II, 3Sum, Container With Most Water, Trapping Rain Water.</p>
+  </div>
+
+  <div class="card">
+    <h3>2) Sliding Window (Fixed/Variable)</h3>
+    <p><span class="k k-use">Use</span> Contiguous range optimization.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 Sliding Window</strong>: expand <code>r</code>, shrink <code>l</code> while invalid, update answer when valid.</p>
+    <p><span class="k k-hint">Hint</span> Variable windows: expand right, shrink until valid.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Sum windows with negative numbers often break monotonicity assumptions.</p>
+    <p><span class="k k-problems">Problems</span> Longest Substring Without Repeating, Min Window Substring, Permutation in String.</p>
+  </div>
+
+  <div class="card">
+    <h3>3) Prefix Sum + HashMap</h3>
+    <p><span class="k k-use">Use</span> Exact-sum subarray counting and longest-length variants.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 Prefix Sum + HashMap</strong> with either freq map (count) or first-index map (max length).</p>
+    <p><span class="k k-hint">Hint</span> Maintain seen prefix frequencies or earliest index.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Missing initial <code>prefix=0</code> entry loses arrays starting at index 0.</p>
+    <p><span class="k k-problems">Problems</span> Subarray Sum Equals K, Contiguous Array, Max Size Subarray Sum Equals K.</p>
+  </div>
+
+  <div class="card">
+    <h3>4) Fast-Slow Pointers</h3>
+    <p><span class="k k-use">Use</span> Cycle/middle in linked list or iterative state machine.</p>
+    <p><span class="k k-template">Template</span> <code>slow=head; fast=head; while fast and fast.next: slow=slow.next; fast=fast.next.next</code>.</p>
+    <p><span class="k k-hint">Hint</span> If fast catches slow, cycle exists.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Reset one pointer to head for cycle-entry theorem usage.</p>
+    <p><span class="k k-problems">Problems</span> Linked List Cycle II, Find Duplicate Number, Happy Number.</p>
+  </div>
+
+  <div class="card">
+    <h3>5) Binary Search (Index / Answer)</h3>
+    <p><span class="k k-use">Use</span> Sorted structure or monotonic feasibility check.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 Binary Search on Answer</strong>; for index-search swap <code>feasible(mid)</code> with value comparison.</p>
+    <p><span class="k k-hint">Hint</span> Ask: "If X works, do bigger/smaller also work?"</p>
+    <p><span class="k k-gotcha">Gotcha</span> Bound update differs for first-true vs last-true formulations.</p>
+    <p><span class="k k-problems">Problems</span> Search Rotated Array, Koko Eating Bananas, Peak Element.</p>
+  </div>
+
+  <div class="card">
+    <h3>6) Intervals</h3>
+    <p><span class="k k-use">Use</span> Merge, schedule, overlap conflicts.</p>
+    <p><span class="k k-template">Template</span> <code>sort by start -> for each interval: merge with last if overlap else append new</code>.</p>
+    <p><span class="k k-hint">Hint</span> Sort by start; fold with current merged interval.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Closed/open interval edge boundaries cause false overlap.</p>
+    <p><span class="k k-problems">Problems</span> Merge Intervals, Meeting Rooms II, Employee Free Time.</p>
+  </div>
+
+  <div class="card">
+    <h3>7) Monotonic Stack</h3>
+    <p><span class="k k-use">Use</span> Next greater/smaller and boundary contribution.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 Monotonic Stack</strong>: maintain index stack, pop while order breaks, resolve popped index.</p>
+    <p><span class="k k-hint">Hint</span> Decide increasing or decreasing stack based on query direction.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Duplicate policy (<code>&lt;</code> vs <code>&lt;=</code>) changes correctness.</p>
+    <p><span class="k k-problems">Problems</span> Daily Temperatures, Largest Rectangle Histogram, Sum of Subarray Minimums.</p>
+  </div>
+
+  <div class="card">
+    <h3>8) Monotonic Deque</h3>
+    <p><span class="k k-use">Use</span> Sliding max/min in linear time.</p>
+    <p><span class="k k-template">Template</span> <code>while dq and val[dq[-1]] &lt;= val[i]: dq.pop(); dq.push(i); if dq[0] out of window: dq.popleft()</code>.</p>
+    <p><span class="k k-hint">Hint</span> Keep deque values monotonic; evict out-of-window indices.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Store indices not values to support expiry check.</p>
+    <p><span class="k k-problems">Problems</span> Sliding Window Maximum, Constrained Subsequence Sum.</p>
+  </div>
+
+  <div class="card">
+    <h3>9) Heap / Priority Queue</h3>
+    <p><span class="k k-use">Use</span> Dynamic top-k, event scheduling, shortest-path frontier.</p>
+    <p><span class="k k-template">Template</span> <code>heappush(candidate); if len(heap)&gt;k: heappop()</code> (top-k) or <code>pop min, relax, push updates</code> (graph).</p>
+    <p><span class="k k-hint">Hint</span> Min-heap for top-k largest by keeping size k.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Comparator/tie-break logic affects deterministic correctness.</p>
+    <p><span class="k k-problems">Problems</span> Top K Frequent, Kth Largest, Reorganize String, IPO.</p>
+  </div>
+
+  <div class="card">
+    <h3>10) Quickselect</h3>
+    <p><span class="k k-use">Use</span> Kth order statistic without full sort.</p>
+    <p><span class="k k-template">Template</span> <code>pivot -> partition -> recurse only side containing k</code>; randomize pivot for average O(n).</p>
+    <p><span class="k k-hint">Hint</span> Partition around pivot and recurse one side.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Worst-case O(n^2) if pivot always bad; use random pivot.</p>
+    <p><span class="k k-problems">Problems</span> Kth Largest Element in Array, Median of Unsorted Stream (offline).</p>
+  </div>
+
+  <div class="card">
+    <h3>11) Backtracking</h3>
+    <p><span class="k k-use">Use</span> Enumerate all valid combinations/permutations/placements.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 Backtracking</strong>: choose -> recurse -> undo, plus pruning guard before recurse.</p>
+    <p><span class="k k-hint">Hint</span> Prune early with invalid partial state checks.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Forgetting undo step corrupts sibling branches.</p>
+    <p><span class="k k-problems">Problems</span> Subsets, Combination Sum II, N-Queens, Sudoku Solver.</p>
+  </div>
+
+  <div class="card">
+    <h3>12) BFS</h3>
+    <p><span class="k k-use">Use</span> Minimum number of edges/steps in unweighted graph/grid.</p>
+    <p><span class="k k-template">Template</span> Reuse <strong>Section 3 BFS</strong>: queue + visited + level distance update.</p>
+    <p><span class="k k-hint">Hint</span> Level order naturally gives shortest distance.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Mark visited at enqueue time to avoid duplicates.</p>
+    <p><span class="k k-problems">Problems</span> Word Ladder, Rotting Oranges, 01 Matrix.</p>
+  </div>
+
+  <div class="card">
+    <h3>13) DFS</h3>
+    <p><span class="k k-use">Use</span> Connectivity, cycle detection, topological recursion style.</p>
+    <p><span class="k k-template">Template</span> <code>dfs(u): mark visited; for v in nbrs(u): if not visited[v]: dfs(v)</code> (or 3-color for cycle).</p>
+    <p><span class="k k-hint">Hint</span> Use color/state arrays for directed cycle detection.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Recursion depth crashes on deep graph; iterative stack fallback.</p>
+    <p><span class="k k-problems">Problems</span> Number of Islands, Course Schedule (DFS), Clone Graph.</p>
+  </div>
+
+  <div class="card">
+    <h3>14) Topological Sort</h3>
+    <p><span class="k k-use">Use</span> Ordering with prerequisites in DAG.</p>
+    <p><span class="k k-template">Template</span> <code>build indegree; push 0-indegree nodes; pop->append->decrement neighbors</code>.</p>
+    <p><span class="k k-hint">Hint</span> Kahn indegree queue or DFS postorder reverse.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Processed count &lt; total implies cycle.</p>
+    <p><span class="k k-problems">Problems</span> Course Schedule I/II, Alien Dictionary.</p>
+  </div>
+
+  <div class="card">
+    <h3>15) Union-Find (DSU)</h3>
+    <p><span class="k k-use">Use</span> Online connectivity + cycle checks in undirected edges.</p>
+    <p><span class="k k-template">Template</span> <code>find(x) with compression; union(a,b) by rank/size; cycle if find(a)==find(b)</code>.</p>
+    <p><span class="k k-hint">Hint</span> Find roots, union only if roots differ.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Path compression missing -> performance degradation.</p>
+    <p><span class="k k-problems">Problems</span> Redundant Connection, Number of Provinces, Accounts Merge.</p>
+  </div>
+
+  <div class="card">
+    <h3>16) Dijkstra</h3>
+    <p><span class="k k-use">Use</span> Non-negative weighted shortest paths.</p>
+    <p><span class="k k-template">Template</span> <code>dist[src]=0; minheap[(0,src)]; pop min; relax neighbors; push improved dist</code>.</p>
+    <p><span class="k k-hint">Hint</span> Min-heap frontier; relax edges when better path found.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Must skip stale heap records with larger old distance.</p>
+    <p><span class="k k-problems">Problems</span> Network Delay Time, Path With Minimum Effort, Minimum Time to Visit Cell.</p>
+  </div>
+
+  <div class="card">
+    <h3>17) Bellman-Ford / SPFA awareness</h3>
+    <p><span class="k k-use">Use</span> Negative edge support and negative cycle detection.</p>
+    <p><span class="k k-template">Template</span> <code>repeat V-1 times: relax all edges; one extra pass to detect cycle</code>.</p>
+    <p><span class="k k-hint">Hint</span> Perform V-1 relaxations then one extra check for cycle.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Distances should use large sentinel and overflow-safe addition guards.</p>
+    <p><span class="k k-problems">Problems</span> Cheapest Flights (k-limited variation), currency arbitrage modeling.</p>
+  </div>
+
+  <div class="card">
+    <h3>18) Dynamic Programming (1D/2D)</h3>
+    <p><span class="k k-use">Use</span> Max/min/count with overlapping subproblems.</p>
+    <p><span class="k k-template">Template</span> <code>define state -> write transition -> base case -> iteration order -> optional space optimize</code>.</p>
+    <p><span class="k k-hint">Hint</span> Define state in plain language before writing recurrence.</p>
+    <p><span class="k k-gotcha">Gotcha</span> State explosion when dimensions are not minimal.</p>
+    <p><span class="k k-problems">Problems</span> House Robber, Coin Change, Unique Paths, LCS.</p>
+  </div>
+
+  <div class="card">
+    <h3>19) DP on Subsequences/Strings</h3>
+    <p><span class="k k-use">Use</span> Edit-like operations, match alignments.</p>
+    <p><span class="k k-template">Template</span> <code>dp[i][j] from dp[i-1][j], dp[i][j-1], dp[i-1][j-1]</code> depending on char match.</p>
+    <p><span class="k k-hint">Hint</span> dp[i][j] usually means first i and first j items.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Off-by-one from 0-based index vs 1-based DP table.</p>
+    <p><span class="k k-problems">Problems</span> Edit Distance, Distinct Subsequences, Palindromic Substrings.</p>
+  </div>
+
+  <div class="card">
+    <h3>20) Greedy</h3>
+    <p><span class="k k-use">Use</span> Local best choices that can be proven globally optimal.</p>
+    <p><span class="k k-template">Template</span> <code>sort/select by key -> take best feasible choice -> update state -> continue</code> (with proof argument).</p>
+    <p><span class="k k-hint">Hint</span> Sort by strongest bottleneck key (end time, frequency, ratio).</p>
+    <p><span class="k k-gotcha">Gotcha</span> If no exchange proof, probably not greedy-safe.</p>
+    <p><span class="k k-problems">Problems</span> Jump Game, Non-overlapping Intervals, Gas Station, Partition Labels.</p>
+  </div>
+
+  <div class="card">
+    <h3>21) Trie</h3>
+    <p><span class="k k-use">Use</span> Prefix insert/search, multi-word board search.</p>
+    <p><span class="k k-template">Template</span> <code>insert(word), search(word), startsWith(prefix)</code> using node children + end flag.</p>
+    <p><span class="k k-hint">Hint</span> Prefix pruning can drastically cut DFS branches.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Forgetting end-of-word marker causes false positives.</p>
+    <p><span class="k k-problems">Problems</span> Implement Trie, Word Search II, Replace Words.</p>
+  </div>
+
+  <div class="card">
+    <h3>22) Fenwick Tree (BIT)</h3>
+    <p><span class="k k-use">Use</span> Point updates + prefix/range sum frequency queries.</p>
+    <p><span class="k k-template">Template</span> <code>update(i,delta): for ; i&lt;=n; i+=i&amp;-i; query(i): for ; i&gt;0; i-=i&amp;-i</code>.</p>
+    <p><span class="k k-hint">Hint</span> lowbit logic jumps over disjoint power-of-two chunks.</p>
+    <p><span class="k k-gotcha">Gotcha</span> 1-indexed indexing errors are common.</p>
+    <p><span class="k k-problems">Problems</span> Range Sum Query Mutable, Count of Smaller Numbers.</p>
+  </div>
+
+  <div class="card">
+    <h3>23) Segment Tree (+ Lazy Propagation)</h3>
+    <p><span class="k k-use">Use</span> Complex range updates and queries.</p>
+    <p><span class="k k-template">Template</span> <code>build(node,l,r), query(node,l,r,qL,qR), update(node,l,r,uL,uR,val)</code> + lazy push.</p>
+    <p><span class="k k-hint">Hint</span> Push lazy tags before diving into children.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Lazy tag merge logic differs for assign vs add updates.</p>
+    <p><span class="k k-problems">Problems</span> Range Sum Query Mutable, My Calendar III, Skyline variants.</p>
+  </div>
+
+  <div class="card">
+    <h3>24) Line Sweep / Difference Array</h3>
+    <p><span class="k k-use">Use</span> Many interval add/remove event transitions.</p>
+    <p><span class="k k-template">Template</span> <code>events[start]+=delta; events[end+1]-=delta; scan sorted keys accumulating active value</code>.</p>
+    <p><span class="k k-hint">Hint</span> Convert intervals to +1/-1 events and scan in sorted order.</p>
+    <p><span class="k k-gotcha">Gotcha</span> Process same-coordinate starts before ends depending on tie rule.</p>
+    <p><span class="k k-problems">Problems</span> Meeting Rooms II, Car Pooling, Maximum Population Year.</p>
+  </div>
+</div>
+
+<h2 id="interview">5. Interview Playbook (what to say before coding)</h2>
+<div class="formula">1) Clarify constraints -> 2) Brute force + complexity -> 3) Pattern match + invariant -> 4) Data structure choice -> 5) Complexity target -> 6) Dry run sample -> 7) Code -> 8) Edge-case pass</div>
+
+<div class="callout purple">
+  <strong>Strong interview explanation template:</strong>
+  "I will use <em>Pattern X</em>. Invariant is <em>Y</em>. Data structure is <em>Z</em>. Each element is processed at most <em>N</em> times, so time is <em>O(...)</em> and space is <em>O(...)</em>."
+</div>
+
+<h3>High-frequency follow-up questions interviewers ask</h3>
+<ul>
+  <li>Can you reduce space complexity?</li>
+  <li>What if input has negatives / duplicates / huge values?</li>
+  <li>What breaks if constraints change from static to streaming?</li>
+  <li>Can this be parallelized or made online?</li>
+  <li>Why this pattern over another similar one?</li>
+  <li>How will you prove correctness quickly?</li>
+</ul>
+
+<h2 id="mistakes">6. Top 20 Mistakes (with quick fix)</h2>
+<table>
+  <tr><th>Mistake</th><th>Quick Fix</th></tr>
+  <tr><td>Using sliding window on arbitrary negative-sum constraints</td><td>Switch to prefix sum + hashmap or deque variant.</td></tr>
+  <tr><td>Missing prefix base case</td><td>Initialize map with zero prefix count/index.</td></tr>
+  <tr><td>Wrong strictness in monotonic stack comparisons</td><td>Decide duplicate ownership explicitly.</td></tr>
+  <tr><td>Binary search infinite loop</td><td>Choose first-true vs last-true formulation and update bounds consistently.</td></tr>
+  <tr><td>Heap stale nodes in shortest path</td><td>Skip if popped distance is not current best.</td></tr>
+  <tr><td>Dijkstra with negative edges</td><td>Use Bellman-Ford or Johnson-style approach.</td></tr>
+  <tr><td>Backtracking answer mutation</td><td>Append cloned path, not mutable reference.</td></tr>
+  <tr><td>BFS double enqueue bug</td><td>Mark visited when enqueuing.</td></tr>
+  <tr><td>Union-Find missing path compression</td><td>Compress recursively/iteratively in find.</td></tr>
+  <tr><td>Interval edge condition wrong</td><td>Clarify closed vs half-open interval semantics first.</td></tr>
+  <tr><td>DP state not minimal</td><td>Rewrite state definition sentence before coding.</td></tr>
+  <tr><td>DP wrong iteration order</td><td>0/1 knapsack backward; unbounded forward.</td></tr>
+  <tr><td>Forgetting disconnected graph components</td><td>Outer loop over all nodes.</td></tr>
+  <tr><td>Recursion stack overflow</td><td>Convert to iterative DFS/BFS for deep inputs.</td></tr>
+  <tr><td>Overflow in multiplication/sums</td><td>Use larger type or modular arithmetic guard.</td></tr>
+  <tr><td>Quickselect pivot worst-case</td><td>Randomize pivot or median-of-three.</td></tr>
+  <tr><td>Segment tree boundary errors</td><td>Lock range convention and stick with it.</td></tr>
+  <tr><td>Trie memory blow-up</td><td>Use hashmap children for sparse alphabets.</td></tr>
+  <tr><td>Greedy chosen without proof</td><td>State exchange/cut argument explicitly.</td></tr>
+  <tr><td>No dry run after coding</td><td>Always test with one normal + one corner case.</td></tr>
+</table>
+
+<h2 id="revision">7. 14-Day Revision + Mock Plan</h2>
+<table>
+  <tr><th>Day</th><th>Focus</th><th>Target</th></tr>
+  <tr><td>1</td><td>Two Pointers, Sliding Window, Prefix Sum</td><td>8 problems</td></tr>
+  <tr><td>2</td><td>Binary Search + Intervals</td><td>7 problems</td></tr>
+  <tr><td>3</td><td>Monotonic Stack + Deque</td><td>6 problems</td></tr>
+  <tr><td>4</td><td>Heap + Quickselect</td><td>6 problems</td></tr>
+  <tr><td>5</td><td>BFS + DFS</td><td>7 problems</td></tr>
+  <tr><td>6</td><td>Topo Sort + Union-Find</td><td>6 problems</td></tr>
+  <tr><td>7</td><td>Dijkstra + Bellman-Ford</td><td>5 problems</td></tr>
+  <tr><td>8</td><td>Backtracking core set</td><td>6 problems</td></tr>
+  <tr><td>9</td><td>DP 1D/2D</td><td>7 problems</td></tr>
+  <tr><td>10</td><td>DP strings + LIS/Knapsack</td><td>6 problems</td></tr>
+  <tr><td>11</td><td>Greedy + line sweep</td><td>6 problems</td></tr>
+  <tr><td>12</td><td>Trie + range queries (BIT/SegTree)</td><td>5 problems</td></tr>
+  <tr><td>13</td><td>Mock Interview 1 and 2 (timed)</td><td>2 x 60 min</td></tr>
+  <tr><td>14</td><td>Weak-area repair + final mock</td><td>1 x 90 min</td></tr>
+</table>
+
+<div class="callout warning">
+  <strong>Memory trick:</strong> For any problem, remember the five-step loop:
+  <em>Trigger -> Invariant -> DS -> Complexity -> Edge cases</em>.
+  If you can state these clearly, you are interview-ready for that pattern.
+</div>
+
+<div class="nav-links">
+  <a href="dsa-patterns-guide.html">Open Full Pattern-wise Guide</a>
+  <a href="dsa-cheatsheet.html">Open Go DSA Cheatsheet</a>
+</div>
+
+</main>
+</body>
+</html>

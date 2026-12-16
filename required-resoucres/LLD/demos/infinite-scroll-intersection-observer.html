@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Scroll — IntersectionObserver</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; }
+  .feed { max-width: 500px; margin: 0 auto; padding: 16px; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 12px; color: #333; }
+  .post { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .sentinel { text-align: center; padding: 16px; font-size: 12px; color: #999; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #ddd; border-top-color: #4a90d9; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="feed">
+  <h1>♾️ Infinite Scroll — IntersectionObserver (no scroll-event math)</h1>
+  <div id="posts"></div>
+  <div class="sentinel" id="sentinel">Scroll down to load more...</div>
+</div>
+
+<script>
+let page = 0;
+const PAGE_SIZE = 10;
+const MAX_PAGES = 5; // simulate a finite dataset — 50 posts total
+let loading = false;
+
+function fetchPage(pageNum) {
+  // Simulated network latency
+  return new Promise(resolve => setTimeout(() => {
+    const items = Array.from({ length: PAGE_SIZE }, (_, i) => `Post #${pageNum * PAGE_SIZE + i + 1}`);
+    resolve(items);
+  }, 600));
+}
+
+async function loadNextPage() {
+  if (loading || page >= MAX_PAGES) return;
+  loading = true;
+  document.getElementById('sentinel').innerHTML = '<span class="spinner"></span> Loading...';
+
+  const items = await fetchPage(page);
+  const postsEl = document.getElementById('posts');
+  items.forEach(text => {
+    const div = document.createElement('div');
+    div.className = 'post';
+    div.textContent = text;
+    postsEl.appendChild(div);
+  });
+
+  page++;
+  loading = false;
+  document.getElementById('sentinel').textContent = page >= MAX_PAGES ? "You've reached the end 🎉" : 'Scroll down to load more...';
+}
+
+// ---- IntersectionObserver watches a SENTINEL element instead of computing scrollTop math ----
+// Fires when the sentinel div scrolls into view (near the bottom of the loaded content).
+const observer = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting && page < MAX_PAGES) {
+    loadNextPage();
+  }
+}, { rootMargin: '100px' }); // trigger 100px BEFORE the sentinel is actually visible, for a smoother feel
+
+observer.observe(document.getElementById('sentinel'));
+
+loadNextPage(); // initial page
+</script>
+</body>
+</html>

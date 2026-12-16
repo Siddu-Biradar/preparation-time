@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 5: Pagination Part 1 & Part 2</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 5</h1>
+  <p class="subtitle">Pagination Part 1 (Offset/Numbered) & Part 2 (Cursor-Based)</p>
+  <div class="pill-row">
+    <span class="pill">Offset Pagination</span>
+    <span class="pill">Cursor / Keyset Pagination</span>
+    <span class="pill">Page-Window Ellipsis</span>
+    <span class="pill">Load More</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 5</strong>
+  <ol>
+    <li><a href="#pagination-1">Pagination Part 1 — Offset-Based (Numbered)</a></li>
+    <li><a href="#pagination-2">Pagination Part 2 — Cursor-Based (Load More)</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="pagination-1">1. Pagination Part 1 — Offset-Based (Numbered)</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Amazon, Flipkart, Myntra, most admin-dashboard/table-heavy products</p>
+
+<h3>Problem Statement</h3>
+<p>Build classic numbered pagination: page 1, 2, 3 ... N, prev/next buttons, a page-size selector, and an ellipsis-collapsed page list when there are many pages (e.g. showing <code>1 … 4 5 [6] 7 8 … 20</code> instead of 20 buttons).</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Offset/limit request model:</strong> client requests <code>page=N&amp;pageSize=S</code>; server translates to <code>LIMIT S OFFSET (N-1)*S</code> in SQL. Simple to reason about, and lets users jump to an arbitrary page number.</li>
+  <li><strong>Total count is required:</strong> to render "Page 3 of 10" and disable "Next" on the last page, you need a <code>totalCount</code> from the backend — an extra <code>COUNT(*)</code> query that gets expensive on huge tables.</li>
+  <li><strong>Page-window algorithm:</strong> never render all N page buttons — compute a small window around the current page (e.g. current ± 2) plus first/last page, with "…" filling the gaps.</li>
+  <li><strong>Resetting to page 1 on filter/page-size change:</strong> a very common bug — if the user changes page size or applies a filter while on page 7, but the new result set only has 3 pages, you must clamp/reset the current page.</li>
+</ul>
+
+<h3>Hands-On — Numbered Pagination with Ellipsis</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — change page size and click through pages</div>
+  <iframe src="demos/pagination-part1-offset.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Simulated API: GET /items?page=N&amp;pageSize=S  ->  SQL: LIMIT S OFFSET (N-1)*S
+function fetchPage(page, size, totalItems) {
+  const start = (page - 1) * size + 1;
+  const end = Math.min(page * size, totalItems);
+  return Array.from({ length: end - start + 1 }, (_, i) =&gt; `Item #${start + i}`);
+}
+
+// Windowed page numbers with ellipsis — avoids rendering 50 buttons for 50 pages
+function pageWindow(current, total, delta = 2) {
+  const range = [];
+  for (let i = Math.max(1, current - delta); i &lt;= Math.min(total, current + delta); i++) range.push(i);
+  const result = [];
+  if (range[0] &gt; 1) { result.push(1); if (range[0] &gt; 2) result.push('…'); }
+  result.push(...range);
+  if (range.at(-1) &lt; total) { if (range.at(-1) &lt; total - 1) result.push('…'); result.push(total); }
+  return result;
+}
+// pageWindow(6, 20) -&gt; [1, '…', 4, 5, 6, 7, 8, '…', 20]</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>What's the performance problem with OFFSET at scale?</strong> <code>OFFSET 100000</code> still requires the DB to scan and discard the first 100,000 rows — offset pagination gets linearly slower the deeper you page. This is exactly why Part 2 (cursor-based) exists.</li>
+  <li><strong>What happens if a row is inserted/deleted between page loads?</strong> Offset pagination can show duplicate or skipped rows ("page drift") since offsets shift when the underlying data changes mid-session.</li>
+  <li><strong>How do you keep pagination state in the URL?</strong> Sync <code>page</code>/<code>pageSize</code> to query params so back/forward navigation and shareable/bookmarkable links work correctly.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="pagination-2">2. Pagination Part 2 — Cursor-Based ("Load More" / Keyset)</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Twitter/X, Instagram, LinkedIn, Reddit — any infinite feed at scale</p>
+
+<h3>Problem Statement</h3>
+<p>Design pagination for a large, frequently-changing dataset (a social feed) where offset pagination's performance and consistency problems become unacceptable. Use a cursor (a pointer to "the last item you saw") instead of a page number.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Cursor = an opaque pointer, not a page number:</strong> typically an encoded value derived from the last item's sort key (e.g. <code>created_at</code> + <code>id</code> to break ties) — client just echoes it back as <code>after=&lt;cursor&gt;</code>, never re-computes it.</li>
+  <li><strong>Keyset query, no OFFSET:</strong> <code>WHERE (created_at, id) &lt; (:lastCreatedAt, :lastId) ORDER BY created_at DESC, id DESC LIMIT 8</code> — stays fast (uses an index seek) no matter how deep you've paged, unlike <code>OFFSET 100000</code>.</li>
+  <li><strong>Stable under concurrent writes:</strong> since the cursor anchors to a specific row's sort key rather than a numeric position, new inserts at the top of the feed don't shift already-seen items — no duplicate/skipped rows.</li>
+  <li><strong>No "jump to page 7" — by design:</strong> cursor-based pagination trades "jump to arbitrary page" for scalability and consistency; that's why it's used for infinite-scrolling feeds, not for admin tables where users expect page numbers.</li>
+  <li><strong>Terminal condition:</strong> the server returns <code>nextCursor: null</code> when there's no more data — the client disables "Load More" based on that, never based on "page fetched had 0 items" alone (edge cases like exact page-size boundaries).</li>
+</ul>
+
+<h3>Hands-On — Cursor-Based "Load More" Feed</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click "Load More" until the feed is exhausted</div>
+  <iframe src="demos/pagination-part2-cursor.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Simulated API: GET /feed?after=cur_0008&limit=8
+// SQL: WHERE id &gt; :lastId ORDER BY id LIMIT 8   -- no OFFSET, always an index seek
+function fetchAfter(cursor, limit, allItems) {
+  const startIndex = cursor ? allItems.findIndex(i =&gt; i.cursor === cursor) + 1 : 0;
+  const page = allItems.slice(startIndex, startIndex + limit);
+  const nextCursor = (page.length === limit && (startIndex + limit) &lt; allItems.length)
+    ? page.at(-1).cursor
+    : null; // null = no more data, disable "Load More"
+  return { page, nextCursor };
+}
+
+let lastCursor = null;
+function loadMore() {
+  const { page, nextCursor } = fetchAfter(lastCursor, 8, allItems);
+  appendToDOM(page);
+  lastCursor = nextCursor;
+  loadMoreBtn.disabled = !nextCursor;
+}</code></pre>
+</details>
+
+<h3>Offset vs Cursor — Side-by-Side</h3>
+<table>
+  <tr><th>Aspect</th><th>Offset-Based (Part 1)</th><th>Cursor-Based (Part 2)</th></tr>
+  <tr><td>Jump to arbitrary page</td><td>Yes</td><td>No (sequential only)</td></tr>
+  <tr><td>Performance at deep pages</td><td>Degrades (scans + discards rows)</td><td>Stays fast (index seek)</td></tr>
+  <tr><td>Consistency under writes</td><td>Can duplicate/skip rows ("page drift")</td><td>Stable — anchored to a row's key, not a position</td></tr>
+  <tr><td>Typical UI</td><td>Numbered pager, admin tables</td><td>Infinite scroll / "Load More", social feeds</td></tr>
+</table>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you encode the cursor so clients can't tamper with it meaningfully?</strong> Base64-encode a JSON payload of the sort-key fields (and optionally sign/HMAC it) so it's opaque to the client but the server can decode and validate it.</li>
+  <li><strong>How does this combine with infinite scroll?</strong> "Load More" button and infinite scroll are the same underlying mechanism — infinite scroll just auto-triggers <code>loadMore()</code> via an IntersectionObserver near the bottom instead of a click.</li>
+  <li><strong>Bidirectional cursors — how do you support "load newer" AND "load older"?</strong> Return both <code>nextCursor</code> (older direction) and <code>prevCursor</code> (newer direction) from the API, since a single "after" cursor only supports one direction.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase4-reddit-nested-comments-image-slider.html">← Phase 4: Reddit Nested Comments & Image Slider</a>
+  <a href="lld-phase6-real-time-updates-youtube-live-chat.html">Phase 6: Real-Time Updates & YouTube Live Chat →</a>
+</div>
+
+</main>
+</body>
+</html>

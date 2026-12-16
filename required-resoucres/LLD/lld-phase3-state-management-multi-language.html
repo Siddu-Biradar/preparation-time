@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 3: State Management & Multi-Language</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 3</h1>
+  <p class="subtitle">State Management + Libraries & Multi-Language Support (i18n)</p>
+  <div class="pill-row">
+    <span class="pill">Pub/Sub Store</span>
+    <span class="pill">Redux/NgRx/Zustand</span>
+    <span class="pill">Local vs Global State</span>
+    <span class="pill">i18n / l10n</span>
+    <span class="pill">RTL Layouts</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 3</strong>
+  <ol>
+    <li><a href="#state-management">State Management + Libraries</a></li>
+    <li><a href="#multi-language">Multi-Language Support (i18n)</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="state-management">1. State Management + Libraries</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: every company with a non-trivial SPA — Atlassian, Uber, Razorpay, Flipkart, Amazon</p>
+
+<h3>Problem Statement</h3>
+<p>Design how state is owned, updated, and shared across a non-trivial app: what lives in local component state, what lives in a global store, how updates propagate, and which library-level pattern (Redux/NgRx/Zustand/Context/Signals) fits the use case.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Local vs global state:</strong> if only one component (and its direct children) needs a value, keep it local — lifting everything to global state causes unnecessary re-renders and coupling.</li>
+  <li><strong>Single source of truth:</strong> the store holds one canonical copy of shared state; components read via subscription/selectors, never duplicate copies that can drift out of sync.</li>
+  <li><strong>Unidirectional data flow:</strong> action/event → reducer/mutation (pure function) → new state → notify subscribers → re-render. No component mutates shared state directly.</li>
+  <li><strong>Pub/Sub under the hood:</strong> essentially every state library (Redux, NgRx, Zustand, even React Context re-renders) is a pub/sub system — a store holds state + a list of subscriber callbacks invoked on change.</li>
+  <li><strong>Selectors / derived state:</strong> compute derived values (e.g. cart total from cart items) via memoized selectors instead of storing redundant derived data that can go stale.</li>
+  <li><strong>Server-state vs client-state:</strong> data fetched from an API (server state — needs caching/invalidation/refetch, e.g. React Query/RTK Query) is a fundamentally different problem from UI state (client state — modal open/closed, form input) — don't force both into the same store shape.</li>
+</ul>
+
+<h3>Library Landscape (know tradeoffs, not just names)</h3>
+<table>
+  <tr><th>Library/Pattern</th><th>Model</th><th>Best for</th></tr>
+  <tr><td>Redux / Redux Toolkit</td><td>Single store, reducers, actions, middleware</td><td>Large apps needing strict predictability, time-travel debugging, dev tools</td></tr>
+  <tr><td>NgRx (Angular)</td><td>Redux pattern + RxJS streams (Effects for side-effects)</td><td>Large Angular apps already RxJS-heavy</td></tr>
+  <tr><td>Zustand / Jotai</td><td>Minimal store, no boilerplate, hook-based</td><td>Small-to-mid apps wanting Redux-like sharing without ceremony</td></tr>
+  <tr><td>React Context + useReducer</td><td>Built-in, no library</td><td>Small/medium shared state — but re-renders ALL consumers on any change unless split carefully</td></tr>
+  <tr><td>Signals (Angular Signals, Solid, Preact Signals)</td><td>Fine-grained reactive primitives</td><td>Avoids the "re-render whole subtree" problem — only DOM that reads the signal updates</td></tr>
+  <tr><td>React Query / RTK Query / SWR</td><td>Server-state cache, not client state</td><td>Any API data — handles caching, refetch-on-focus, dedupe, stale-while-revalidate</td></tr>
+</table>
+
+<h3>Hands-On — Minimal Redux-Style Store from Scratch</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — two independent panels subscribe to ONE store; updating either re-renders both</div>
+  <iframe src="demos/state-management-store.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// The entire mental model of Redux/NgRx/Zustand in ~15 lines:
+function createStore(reducer, initialState) {
+  let state = initialState;
+  const listeners = new Set();
+
+  return {
+    getState: () =&gt; state,
+    dispatch(action) {
+      state = reducer(state, action);      // pure function, no side effects
+      listeners.forEach(fn =&gt; fn(state));  // notify every subscriber
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () =&gt; listeners.delete(fn);   // ALWAYS return an unsubscribe fn
+    },
+  };
+}
+
+function counterReducer(state, action) {
+  switch (action.type) {
+    case 'INCREMENT': return { count: state.count + 1 };
+    case 'DECREMENT': return { count: state.count - 1 };
+    default: return state;
+  }
+}
+
+const store = createStore(counterReducer, { count: 0 });
+const unsubscribe = store.subscribe((state) =&gt; render(state));
+// On component unmount: unsubscribe(); — otherwise you leak listeners (memory leak / stale updates)</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you prevent unnecessary re-renders in a global store?</strong> Selectors that return only the slice a component needs, plus memoized equality checks (shallow compare) so unrelated state changes don't trigger a re-render.</li>
+  <li><strong>How do you handle async side effects (API calls) in a Redux-style store?</strong> Middleware — thunks (simple async functions dispatching actions) or sagas/effects (declarative, testable side-effect pipelines) or RTK Query/NgRx Effects.</li>
+  <li><strong>Context API vs Redux — when do you NOT need Redux?</strong> If state changes infrequently and isn't deeply cross-cutting, Context+useReducer is enough; reach for Redux when you need dev-tools time-travel, middleware, or many independent slices with performance-sensitive selective subscription.</li>
+  <li><strong>How do you avoid memory leaks with subscriptions?</strong> Always call the unsubscribe function returned by <code>subscribe()</code> in a cleanup hook (<code>useEffect</code> cleanup / <code>ngOnDestroy</code>).</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="multi-language">2. Multi-Language Support (i18n)</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Amazon, Flipkart, Swiggy, any global-market product company</p>
+
+<h3>Problem Statement</h3>
+<p>Design how an app supports multiple languages/locales: string translation, pluralization, RTL layout support, and locale-aware date/number formatting — without hardcoding text in components.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Translation keys, not hardcoded strings:</strong> components render <code>t('welcome.title')</code>, never literal English text — the key resolves to the current locale's dictionary.</li>
+  <li><strong>Interpolation & pluralization:</strong> <code>t('notifications.count', { count: 3 })</code> needs to resolve placeholders and choose singular/plural forms (some languages have 3+ plural categories, not just singular/plural).</li>
+  <li><strong>Lazy-loaded locale bundles:</strong> don't ship all languages in the main bundle — load the active locale's JSON chunk on demand (this is exactly what <code>angular-l10n</code> + <code>translation_merge.js</code> do in your web-component repo).</li>
+  <li><strong>RTL layout support:</strong> Arabic/Hebrew need mirrored layouts — use logical CSS properties (<code>margin-inline-start</code> instead of <code>margin-left</code>) so a single stylesheet works for both directions, plus toggle <code>dir="rtl"</code> on the root element.</li>
+  <li><strong>Locale-aware formatting:</strong> dates, numbers, and currency must use <code>Intl.DateTimeFormat</code> / <code>Intl.NumberFormat</code> rather than manual string formatting — locale affects far more than just word translation.</li>
+  <li><strong>Fallback chain:</strong> if a key is missing in the active locale, fall back to a default locale (usually English) rather than showing a raw key or blank string.</li>
+</ul>
+
+<h3>Hands-On — Locale Switcher with Interpolation, RTL & Intl Formatting</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — switch to Arabic to see the RTL layout flip</div>
+  <iframe src="demos/multi-language-i18n.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>const dictionaries = {
+  en: { title: 'Welcome back!', body: 'You have {count} new notifications.', rtl: false },
+  ar: { title: 'مرحبًا بعودتك!', body: 'لديك {count} إشعارات جديدة.', rtl: true },
+};
+
+// Interpolation helper
+function t(str, params = {}) {
+  return str.replace(/\{(\w+)\}/g, (_, key) =&gt; params[key] ?? `{${key}}`);
+}
+
+function applyLocale(locale) {
+  const dict = dictionaries[locale];
+  document.documentElement.setAttribute('lang', locale);
+  document.documentElement.setAttribute('dir', dict.rtl ? 'rtl' : 'ltr');
+  titleEl.textContent = dict.title;
+  bodyEl.textContent = t(dict.body, { count: 3 });
+}
+
+// ALWAYS use Intl APIs for dates/numbers — never hand-roll date formatting per locale
+new Intl.DateTimeFormat('ar-EG', { dateStyle: 'long' }).format(new Date());
+new Intl.NumberFormat('hi-IN', { style: 'currency', currency: 'INR' }).format(125000);
+// -&gt; "₹1,25,000.00" (Indian digit grouping is 2-then-3, NOT the same as en-US's 3-3-3)</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you handle pluralization rules that differ per language (e.g. Arabic has 6 plural forms)?</strong> Use ICU MessageFormat / <code>Intl.PluralRules</code> rather than a naive <code>count === 1 ? singular : plural</code> check.</li>
+  <li><strong>How do you avoid shipping every language to every user?</strong> Code-split by locale — dynamic <code>import(`./locales/${locale}.json`)</code> loaded once the user's locale is known (cookie/header/user setting).</li>
+  <li><strong>How do you test for missing translation keys before shipping?</strong> A build-time script that diffs all locale JSON files against the base (English) locale's keys and fails CI on mismatches.</li>
+  <li><strong>How does RTL affect more than just text direction?</strong> Icons that imply direction (back arrows), flex/grid order, and any hardcoded <code>left/right</code> CSS all need logical-property equivalents or explicit RTL overrides.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase2-shimmer-ui-routing-protected-routes.html">← Phase 2: Shimmer UI & Routing/Protected Routes</a>
+  <a href="lld-phase4-reddit-nested-comments-image-slider.html">Phase 4: Reddit Nested Comments & Image Slider →</a>
+</div>
+
+</main>
+</body>
+</html>

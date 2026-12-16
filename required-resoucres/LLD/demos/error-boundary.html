@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Error Boundary Pattern</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .widget-row { display: flex; gap: 12px; }
+  .widget { flex: 1; background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); min-height: 100px; }
+  .widget h3 { font-size: 12px; color: #1a5276; margin-bottom: 8px; }
+  .error-fallback { background: #fdecea; border: 1px solid #f5c2c0; color: #a83226; border-radius: 8px; padding: 10px; font-size: 12px; }
+  button { padding: 6px 10px; border: none; border-radius: 6px; background: #e74c3c; color: #fff; cursor: pointer; font-size: 11px; margin-top: 8px; }
+  .ok { color: #27ae60; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛡️ Error Boundary — Isolated Widget Failures</h1>
+  <p style="text-align:center;font-size:12px;color:#666;margin-bottom:14px;">Each widget is wrapped in its own boundary. Crashing Widget B does NOT take down Widget A — this is the whole point of error boundaries.</p>
+  <div class="widget-row">
+    <div class="widget" id="widget-a">
+      <h3>Widget A — Revenue Chart</h3>
+      <div id="content-a" class="ok">✅ Rendering fine</div>
+    </div>
+    <div class="widget" id="widget-b">
+      <h3>Widget B — Buggy Recommendations</h3>
+      <div id="content-b" class="ok">✅ Rendering fine</div>
+      <button onclick="crashWidgetB()">💥 Simulate crash in Widget B</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- A minimal "error boundary" wrapper: catches a render error for ONE subtree, shows fallback UI ----
+function withErrorBoundary(containerId, renderFn, fallback) {
+  const container = document.getElementById(containerId);
+  try {
+    renderFn(container);
+  } catch (err) {
+    console.error(`Error boundary caught error in #${containerId}:`, err);
+    container.innerHTML = `<div class="error-fallback">⚠️ ${fallback}<br><small>${err.message}</small></div>`;
+    // In a real app: also report to your error-tracking service here (Sentry, etc.)
+    reportToMonitoring(containerId, err);
+  }
+}
+
+function reportToMonitoring(widget, err) {
+  console.log(`[monitoring] logged crash in ${widget}: ${err.message}`);
+}
+
+function crashWidgetB() {
+  withErrorBoundary('content-b', () => {
+    // Simulate a bug: reading a property of undefined, common real-world crash
+    const data = undefined;
+    document.getElementById('content-b').textContent = data.recommendations.join(', ');
+  }, 'This widget failed to load. The rest of the page still works.');
+}
+</script>
+</body>
+</html>

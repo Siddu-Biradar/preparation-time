@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theming / Design Tokens</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, sans-serif; padding: 24px;
+    background: var(--color-bg); color: var(--color-text);
+    transition: background 0.25s, color 0.25s;
+    /* ---- Default token set (light + "blue" brand) ---- */
+    --color-bg: #f0f2f5; --color-surface: #ffffff; --color-text: #1a1a1a;
+    --color-primary: #4a90d9; --color-border: #ddd;
+  }
+  body.dark {
+    --color-bg: #14151a; --color-surface: #1f212b; --color-text: #eaeaea; --color-border: #333;
+  }
+  body.brand-green { --color-primary: #27ae60; }
+  body.brand-purple { --color-primary: #8e44ad; }
+
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; }
+  .controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  button { padding: 8px 12px; border: 1.5px solid var(--color-border); border-radius: 6px; cursor: pointer; font-size: 12px; background: var(--color-surface); color: var(--color-text); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 16px; }
+  .card h3 { color: var(--color-primary); margin-bottom: 8px; }
+  .primary-btn { background: var(--color-primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+  .token-list { font-size: 11px; margin-top: 12px; font-family: monospace; opacity: .7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎨 Theming via CSS Custom Properties (Design Tokens)</h1>
+  <div class="controls">
+    <button onclick="toggleDark()">Toggle Light/Dark</button>
+    <button onclick="setBrand('brand-blue')">Brand: Blue</button>
+    <button onclick="setBrand('brand-green')">Brand: Green</button>
+    <button onclick="setBrand('brand-purple')">Brand: Purple</button>
+  </div>
+  <div class="card">
+    <h3>Sample Component</h3>
+    <p>This card, its border, text color, and the button below all read from CSS custom properties (design tokens) — not one hardcoded color anywhere in this component's own styles.</p>
+    <button class="primary-btn">Primary Action</button>
+    <div class="token-list" id="tokenList"></div>
+  </div>
+</div>
+
+<script>
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  updateTokenList();
+}
+
+function setBrand(brand) {
+  document.body.classList.remove('brand-green', 'brand-purple');
+  if (brand !== 'brand-blue') document.body.classList.add(brand);
+  updateTokenList();
+}
+
+// ---- Read the CURRENT resolved token values straight from computed styles ----
+function updateTokenList() {
+  const styles = getComputedStyle(document.body);
+  const tokens = ['--color-bg', '--color-surface', '--color-text', '--color-primary', '--color-border'];
+  document.getElementById('tokenList').innerHTML = tokens.map(t => `${t}: ${styles.getPropertyValue(t).trim()}`).join('<br>');
+}
+
+updateTokenList();
+</script>
+</body>
+</html>

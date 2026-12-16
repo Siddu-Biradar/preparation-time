@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search with Filters / Facets</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 600px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .layout { display: flex; gap: 14px; }
+  .filters { width: 160px; background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); font-size: 12px; }
+  .filters h4 { font-size: 11px; margin: 10px 0 6px; color: #1a5276; }
+  .filters label { display: flex; justify-content: space-between; margin-bottom: 4px; cursor: pointer; }
+  .results { flex: 1; }
+  .search-box { width: 100%; padding: 8px 10px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
+  .product { background: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-size: 12px; display: flex; justify-content: space-between; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .price { color: #4a90d9; font-weight: 700; }
+  .no-results { text-align: center; color: #999; font-size: 12px; padding: 20px; }
+  .active-chips { margin-bottom: 8px; }
+  .chip { display: inline-block; background: #d6eaf8; color: #1a3d5c; border-radius: 12px; padding: 3px 10px; font-size: 10px; margin-right: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔍 Search with Facets — Combined Filters</h1>
+  <input type="text" class="search-box" id="searchBox" placeholder="Search products...">
+  <div class="active-chips" id="chips"></div>
+  <div class="layout">
+    <div class="filters" id="filters"></div>
+    <div class="results" id="results"></div>
+  </div>
+</div>
+
+<script>
+const products = [
+  { id: 1, name: 'Wireless Mouse', category: 'Electronics', price: 25 },
+  { id: 2, name: 'Mechanical Keyboard', category: 'Electronics', price: 80 },
+  { id: 3, name: 'Standing Desk', category: 'Furniture', price: 320 },
+  { id: 4, name: 'Office Chair', category: 'Furniture', price: 210 },
+  { id: 5, name: 'USB-C Hub', category: 'Electronics', price: 35 },
+  { id: 6, name: 'Bookshelf', category: 'Furniture', price: 95 },
+  { id: 7, name: 'Webcam 4K', category: 'Electronics', price: 60 },
+];
+
+const priceRanges = [
+  { label: 'Under $50', test: (p) => p < 50 },
+  { label: '$50 - $150', test: (p) => p >= 50 && p <= 150 },
+  { label: 'Over $150', test: (p) => p > 150 },
+];
+
+let state = { query: '', category: null, priceRange: null };
+
+// ---- The core LLD idea: ONE filter function combines ALL active facets (AND logic) ----
+function applyFilters(items, filters) {
+  return items.filter(p => {
+    if (filters.query && !p.name.toLowerCase().includes(filters.query.toLowerCase())) return false;
+    if (filters.category && p.category !== filters.category) return false;
+    if (filters.priceRange && !priceRanges.find(r => r.label === filters.priceRange).test(p.price)) return false;
+    return true;
+  });
+}
+
+// ---- Facet counts: how many results EACH filter option would produce if applied ON TOP of the
+//      OTHER currently-active filters (this is what makes real facets feel "smart") ----
+function facetCounts(dimension) {
+  const otherFilters = { ...state, [dimension]: null }; // ignore this dimension's own filter when counting its options
+  const baseResults = applyFilters(products, otherFilters);
+
+  if (dimension === 'category') {
+    const categories = [...new Set(products.map(p => p.category))];
+    return categories.map(cat => ({
+      label: cat,
+      count: baseResults.filter(p => p.category === cat).length,
+    }));
+  }
+  if (dimension === 'priceRange') {
+    return priceRanges.map(r => ({
+      label: r.label,
+      count: baseResults.filter(p => r.test(p.price)).length,
+    }));
+  }
+}
+
+function render() {
+  const results = applyFilters(products, state);
+
+  document.getElementById('filters').innerHTML = `
+    <h4>Category</h4>
+    ${facetCounts('category').map(f => `
+      <label><input type="radio" name="category" ${state.category === f.label ? 'checked' : ''} onchange="setFilter('category','${f.label}')"> ${f.label} (${f.count})</label>
+    `).join('')}
+    <h4>Price</h4>
+    ${facetCounts('priceRange').map(f => `
+      <label><input type="radio" name="priceRange" ${state.priceRange === f.label ? 'checked' : ''} onchange="setFilter('priceRange','${f.label}')"> ${f.label} (${f.count})</label>
+    `).join('')}
+  `;
+
+  document.getElementById('results').innerHTML = results.length
+    ? results.map(p => `<div class="product"><span>${p.name}</span><span class="price">$${p.price}</span></div>`).join('')
+    : `<div class="no-results">No products match these filters</div>`;
+
+  document.getElementById('chips').innerHTML = [
+    state.category ? `<span class="chip" onclick="clearFilter('category')">${state.category} ✕</span>` : '',
+    state.priceRange ? `<span class="chip" onclick="clearFilter('priceRange')">${state.priceRange} ✕</span>` : '',
+  ].join('');
+}
+
+function setFilter(dimension, value) {
+  state[dimension] = value;
+  render(); // clear via the "✕" chip below the search box — radios don't re-fire onchange for the same option
+}
+function clearFilter(dimension) {
+  state[dimension] = null;
+  render();
+}
+
+document.getElementById('searchBox').addEventListener('input', (e) => {
+  state.query = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

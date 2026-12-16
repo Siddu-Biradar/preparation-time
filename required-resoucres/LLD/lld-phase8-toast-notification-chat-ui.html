@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 8: Toast/Notification System & Chat/Messaging UI</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 8</h1>
+  <p class="subtitle">Toast/Notification System & Chat/Messaging UI (extended series)</p>
+  <div class="pill-row">
+    <span class="pill">Toast Queue</span>
+    <span class="pill">Dedupe & Auto-dismiss</span>
+    <span class="pill">Optimistic UI</span>
+    <span class="pill">Message Status Pipeline</span>
+    <span class="pill">Typing Indicators</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 8</strong>
+  <ol>
+    <li><a href="#toast-system">Notification / Toast System</a></li>
+    <li><a href="#chat-ui">Chat / Messaging UI</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="toast-system">1. Notification / Toast System</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Atlassian, Flipkart, Razorpay — any app with async actions (save/delete/error) needs this</p>
+
+<h3>Problem Statement</h3>
+<p>Design a global toast/notification system: any part of the app can call <code>toast('message', type)</code>, toasts stack visually, auto-dismiss after a timeout, cap at a max visible count, and deduplicate identical rapid-fire messages instead of spamming the screen.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Singleton toast manager:</strong> one global store/service (not a per-component instance) so any component/service anywhere in the app can trigger a toast without prop-drilling — a Provider/Singleton pattern in practice.</li>
+  <li><strong>Queue + cap:</strong> hold an array of active toasts; when a new one pushes the count over the visible max, evict the oldest rather than growing the stack forever.</li>
+  <li><strong>Per-toast auto-dismiss timer:</strong> each toast owns its own timeout; hovering typically pauses it (not shown in this simplified demo, but a common ask), and dismissing manually clears the timer to avoid a stray dismiss-after-removal bug.</li>
+  <li><strong>Dedupe identical messages:</strong> if the exact same message fires again while already visible (e.g. a retried failed request), bump a counter badge (<code>x2</code>) instead of stacking a duplicate toast — this is the detail interviewers specifically probe for.</li>
+  <li><strong>Exit animation before removal:</strong> removing from state immediately snaps the DOM node away; toggling a "leaving" class and removing from state only after the CSS transition ends gives a smooth exit.</li>
+</ul>
+
+<h3>Hands-On — Toast Queue with Cap, Dedupe & Auto-Dismiss</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — fire the "duplicate" button twice fast to see the counter badge stack instead of duplicating</div>
+  <iframe src="demos/toast-notification-system.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>const MAX_VISIBLE = 4;
+let toasts = []; // { id, message, type, count, timerId }
+
+function toast(message, type = 'info') {
+  const existing = toasts.find(t =&gt; t.message === message &amp;&amp; t.type === type);
+  if (existing) {
+    existing.count++;
+    resetTimer(existing);      // bump + restart the auto-dismiss clock
+    return render();
+  }
+  const t = { id: Date.now(), message, type, count: 1 };
+  toasts.push(t);
+  if (toasts.length &gt; MAX_VISIBLE) dismiss(toasts[0].id); // evict oldest
+  resetTimer(t);
+  render();
+}
+
+function resetTimer(t) {
+  clearTimeout(t.timerId);
+  t.timerId = setTimeout(() =&gt; dismiss(t.id), 3500);
+}
+
+function dismiss(id) {
+  toasts = toasts.filter(t =&gt; t.id !== id);
+  render();
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>Where does this fit architecturally in a React/Angular app?</strong> A Context Provider (React) or a root-injected service (Angular, <code>providedIn: 'root'</code>) exposing <code>toast()</code> — a Singleton/Provider pattern so any component can call it without prop drilling.</li>
+  <li><strong>How would you support different priorities (e.g. an error toast should never get evicted before an info toast)?</strong> Evict by priority-then-age instead of pure FIFO — sort the eviction candidate list by priority ascending, age descending.</li>
+  <li><strong>How do you make this accessible?</strong> <code>aria-live="polite"</code> (or <code>assertive</code> for errors) region so screen readers announce new toasts without stealing focus.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="chat-ui">2. Chat / Messaging UI</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Slack, WhatsApp-style products, Meta, Atlassian (comments/chat features)</p>
+
+<h3>Problem Statement</h3>
+<p>Design a 1:1 chat UI with: optimistic message sending, a delivery-status pipeline (sending → sent → delivered → read), and a typing indicator — distinct from the YouTube live-chat problem (Phase 6), which is one-directional and high-throughput; this is bidirectional and status-tracked.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Optimistic UI:</strong> render the message immediately in a "sending" state before the server confirms it, so the UI feels instant — then upgrade its status as ACKs arrive. If the send ultimately fails, downgrade to a "failed, tap to retry" state rather than silently disappearing.</li>
+  <li><strong>Message status pipeline:</strong> sending → sent (server received it) → delivered (recipient's client received it) → read (recipient opened the chat) — each transition is usually pushed over the same real-time channel as Phase 6's real-time updates.</li>
+  <li><strong>Typing indicator:</strong> a lightweight, high-frequency, NON-persisted event (unlike a message) — typically debounced/throttled on the sender's side and auto-expires after a few seconds of silence on the receiver's side so a dropped "stopped typing" event doesn't leave it stuck forever.</li>
+  <li><strong>Read receipts &amp; privacy:</strong> read status is often a user-configurable privacy setting — the UI must handle the case where the other person has disabled read receipts (never show "read" for them, and per most implementations, you also then don't see theirs).</li>
+</ul>
+
+<h3>Hands-On — Optimistic Send with Status Pipeline &amp; Typing Indicator</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — send a message and watch it move through sending → sent → delivered → read</div>
+  <iframe src="demos/chat-messaging-ui.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>function sendMessage(text) {
+  const id = Date.now();
+  messages.push({ id, from: 'me', text, status: 'sending' }); // optimistic render
+  render();
+
+  api.send(text).then(() =&gt; updateStatus(id, 'sent'))
+                 .catch(() =&gt; updateStatus(id, 'failed')); // never silently drop a failed send
+
+  // Server later pushes these over the same WebSocket used for real-time updates:
+  socket.on('delivered', (msgId) =&gt; updateStatus(msgId, 'delivered'));
+  socket.on('read', (msgId) =&gt; updateStatus(msgId, 'read'));
+}
+
+// Typing indicator: debounced "typing" event, auto-expires if "stopped" event is dropped
+let typingTimer;
+input.addEventListener('input', () =&gt; {
+  socket.emit('typing');
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() =&gt; socket.emit('stopped-typing'), 2000);
+});</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you handle a failed send?</strong> Mark the message "failed" with a retry affordance, rather than silently removing it or leaving it stuck at "sending" forever.</li>
+  <li><strong>How do you keep message order correct if network latency varies?</strong> Assign each message a client-generated timestamp/sequence at creation time and sort by that, not by arrival order at the recipient.</li>
+  <li><strong>How does this relate to the real-time updates topic (Phase 6)?</strong> Same transport (WebSocket) and reconnect/backoff concerns apply — plus chat needs message-level acks that a simple stock ticker doesn't.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase7-autocomplete-search-design-patterns.html">← Phase 7: Autocomplete/Search &amp; Bonus Topics</a>
+  <a href="lld-phase9-file-upload-kanban-board.html">Phase 9: File Upload &amp; Kanban Board →</a>
+</div>
+
+</main>
+</body>
+</html>

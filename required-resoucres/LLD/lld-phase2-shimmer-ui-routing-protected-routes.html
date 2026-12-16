@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 2: Shimmer UI & Routing/Protected Routes</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 2</h1>
+  <p class="subtitle">Shimmer UI (Skeleton Loading) & Routing / Protected Routes</p>
+  <div class="pill-row">
+    <span class="pill">Skeleton Screens</span>
+    <span class="pill">Perceived Performance</span>
+    <span class="pill">Client-Side Router</span>
+    <span class="pill">Route Guards</span>
+    <span class="pill">Auth Redirect Flow</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 2</strong>
+  <ol>
+    <li><a href="#shimmer-ui">Shimmer UI (Skeleton Loading)</a></li>
+    <li><a href="#routing-protected">Routing & Protected Routes</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="shimmer-ui">1. Shimmer UI (Skeleton Loading)</h2>
+<span class="difficulty d-easy">EASY-MEDIUM</span>
+<p class="companies">Asked at: LinkedIn, Facebook/Meta (originated skeleton screens), Flipkart, Swiggy, Zomato</p>
+
+<h3>Problem Statement</h3>
+<p>While data is loading, show a placeholder that mimics the shape of the real content (a "shimmer"/skeleton) instead of a spinner or blank screen — then swap it for real content when data arrives.</p>
+
+<h3>Why Shimmer Beats a Spinner</h3>
+<ul>
+  <li><strong>Perceived performance:</strong> users perceive skeleton screens as faster than spinners even at identical load times, because the shape of the eventual layout is already visible — reduces layout shift anxiety.</li>
+  <li><strong>Prevents Cumulative Layout Shift (CLS):</strong> if the skeleton's dimensions match the real content's dimensions, there's no jump/reflow when content swaps in — this is a Core Web Vitals concern, not just cosmetic.</li>
+  <li><strong>Progressive reveal:</strong> you can resolve pieces independently (avatar loads before bio text) rather than an all-or-nothing spinner gate.</li>
+</ul>
+
+<h3>Hands-On — Shimmer Skeleton → Real Content</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click "Reload" to replay the loading → loaded transition</div>
+  <iframe src="demos/shimmer-ui.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>&lt;style&gt;
+.skeleton {
+  background: linear-gradient(90deg, #e9e9e9 25%, #f5f5f5 37%, #e9e9e9 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+&lt;/style&gt;
+
+&lt;script&gt;
+function renderSkeletons(count) {
+  list.innerHTML = Array.from({ length: count }).map(() =&gt; `
+    &lt;div class="card"&gt;
+      &lt;div class="avatar skeleton"&gt;&lt;/div&gt;
+      &lt;div class="lines"&gt;
+        &lt;div class="line short skeleton"&gt;&lt;/div&gt;
+        &lt;div class="line long skeleton"&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  `).join('');
+}
+
+async function loadUsers() {
+  renderSkeletons(3);        // 1. show shape-matching placeholders immediately
+  const data = await fetchUsers();
+  renderReal(data);          // 2. swap in real content — same dimensions, no layout shift
+}
+&lt;/script&gt;</code></pre>
+</details>
+
+<h3>Design Considerations</h3>
+<table>
+  <tr><th>Consideration</th><th>Detail</th></tr>
+  <tr><td>Dimension matching</td><td>Skeleton box sizes must match real content sizes as closely as possible — mismatched skeletons cause the exact layout shift they're meant to prevent.</td></tr>
+  <tr><td>Reusability</td><td>Build one generic <code>&lt;Skeleton width height borderRadius&gt;</code> primitive, compose per-screen skeleton layouts from it — don't hardcode a skeleton per screen.</td></tr>
+  <tr><td>Error state</td><td>What replaces the skeleton if the fetch fails? Needs its own error UI, not an infinite shimmer.</td></tr>
+  <tr><td>Minimum display time</td><td>If data returns in 50ms, briefly flashing a skeleton can look janky — some teams add a small delay (e.g. only show skeleton if load takes &gt;200ms).</td></tr>
+</table>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>Skeleton vs spinner vs blank — when do you use which?</strong> Skeleton for content with a predictable shape (lists, cards, profiles); spinner for short unpredictable-shape waits (button submit); blank+immediate paint for content that's cheap and fast.</li>
+  <li><strong>How do you avoid a skeleton "flash" for fast responses?</strong> Delay showing skeleton by ~150-200ms; if data arrives before that, skip the skeleton entirely.</li>
+  <li><strong>How is this related to Core Web Vitals?</strong> Directly reduces CLS if skeleton dimensions match real content; also improves perceived LCP/FCP experience even though it doesn't change the raw metric.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="routing-protected">2. Routing & Protected Routes</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Almost every SPA-heavy company — Atlassian, Razorpay, Uber, Flipkart, Swiggy</p>
+
+<h3>Problem Statement</h3>
+<p>Design a client-side router that (a) maps URL → view without a full page reload, and (b) guards certain routes so unauthenticated or unauthorized users are redirected instead of seeing protected content.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Route table:</strong> a declarative map of path → component/view + metadata (is it public? what role is required?).</li>
+  <li><strong>History vs hash routing:</strong> <code>history.pushState</code> (clean URLs, needs server fallback config) vs <code>#hash</code> routing (no server config needed, works purely client-side).</li>
+  <li><strong>Guards run BEFORE render:</strong> the guard function intercepts navigation, checks auth/role, and either allows the route to render or redirects — the protected component itself should never even mount if unauthorized.</li>
+  <li><strong>Lazy-loaded route modules:</strong> route-based code splitting so each route's JS bundle loads only when navigated to.</li>
+  <li><strong>Redirect-with-return-url:</strong> when redirecting an unauthenticated user to <code>/login</code>, preserve the originally requested path so login can forward them back after success.</li>
+</ul>
+
+<h3>Hands-On — Mini Router with Auth & Role Guards</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — toggle login/role and click nav links to see guard behavior</div>
+  <iframe src="demos/protected-routes-router.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>const routes = {
+  '/home':    { public: true },
+  '/profile': { public: false },
+  '/admin':   { public: false, requiredRole: 'admin' },
+};
+
+function isAuthorized(route, auth) {
+  if (route.public) return true;
+  if (!auth.loggedIn) return false;
+  if (route.requiredRole &amp;&amp; auth.role !== route.requiredRole) return false;
+  return true;
+}
+
+// The guard runs on every navigation event, BEFORE the view renders:
+function renderRoute(path, auth) {
+  const route = routes[path];
+  if (!isAuthorized(route, auth)) {
+    return auth.loggedIn
+      ? redirectTo('/403')
+      : redirectTo(`/login?redirect=${encodeURIComponent(path)}`);
+  }
+  mountView(path);
+}
+
+// React Router v6 equivalent (declarative guard component):
+function ProtectedRoute({ children, requiredRole }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (!user) return &lt;Navigate to="/login" state={{ from: location }} replace /&gt;;
+  if (requiredRole &amp;&amp; user.role !== requiredRole) return &lt;Navigate to="/403" replace /&gt;;
+  return children;
+}
+
+&lt;Route path="/admin" element={
+  &lt;ProtectedRoute requiredRole="admin"&gt;&lt;AdminDashboard /&gt;&lt;/ProtectedRoute&gt;
+} /&gt;</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>Where should the auth check happen — client, server, or both?</strong> Both: client-side guard for UX (avoid flashing protected UI), but the API itself MUST also enforce authorization — client-side guards are not a security boundary, they're just UX.</li>
+  <li><strong>How do you avoid a flash of protected content before the guard redirects?</strong> Resolve auth state (e.g. from a resolver/loader) before the route component mounts, rather than mounting then checking in <code>useEffect</code>.</li>
+  <li><strong>How do you handle role changes mid-session (e.g. admin demoted)?</strong> Guards should re-evaluate on every navigation using live auth state (store/context), not a value captured once at login.</li>
+  <li><strong>How do you lazy-load a protected route's code without leaking its bundle to unauthorized users?</strong> Code-splitting only controls when JS downloads, not authorization — never rely on "they can't see the code" as a security control; the API is the real gate.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase1-component-design-config-driven-ui.html">← Phase 1: Component Design & Config-Driven UI</a>
+  <a href="lld-phase3-state-management-multi-language.html">Phase 3: State Management & Multi-Language →</a>
+</div>
+
+</main>
+</body>
+</html>

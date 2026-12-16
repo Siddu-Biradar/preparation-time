@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 4: Reddit Nested Comments & Image Slider</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 4</h1>
+  <p class="subtitle">Reddit Nested Comments (Recursive Trees) & Image Slider/Carousel</p>
+  <div class="pill-row">
+    <span class="pill">Recursive Rendering</span>
+    <span class="pill">Tree Data Structures</span>
+    <span class="pill">Collapse/Expand</span>
+    <span class="pill">Circular Indexing</span>
+    <span class="pill">Autoplay + Pause-on-hover</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 4</strong>
+  <ol>
+    <li><a href="#nested-comments">Reddit Nested Comments</a></li>
+    <li><a href="#image-slider">Image Slider / Carousel</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="nested-comments">1. Reddit Nested Comments (Recursive Tree Rendering)</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Reddit (obviously), Atlassian, Flipkart, Amazon — classic "recursive UI" machine-coding problem</p>
+
+<h3>Problem Statement</h3>
+<p>Given a comment thread where any comment can have replies, and replies can have their own replies to arbitrary depth, render the whole tree, and support: adding a reply anywhere, upvote/downvote, and collapse/expand a subtree.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Recursive data structure:</strong> a comment is <code>{ id, author, text, votes, replies: Comment[] }</code> — <code>replies</code> is an array of the SAME shape. This self-referential shape is what makes infinite nesting possible with one type.</li>
+  <li><strong>Recursive render function:</strong> one function renders a comment's own body, then calls itself for each item in <code>replies</code> — this is the entire trick; there's no "depth" parameter needed unless you want to cap nesting visually.</li>
+  <li><strong>Recursive tree search:</strong> operations like "find comment by id" or "add reply to comment X" must recursively walk the tree (DFS) since the target could be at any depth.</li>
+  <li><strong>Collapse/expand a subtree:</strong> a boolean flag per node (<code>collapsed</code>) that the render function checks — collapsing a parent hides its entire rendered subtree via CSS (<code>display:none</code> on <code>.children</code>) without deleting data.</li>
+  <li><strong>Real-world nesting cap:</strong> Reddit/production apps often cap VISUAL indentation depth (e.g. beyond depth 8, stop indenting further, or add a "continue this thread" link) — pure infinite indentation breaks mobile layouts.</li>
+</ul>
+
+<h3>Hands-On — Recursive Comment Tree with Reply/Vote/Collapse</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — reply, vote, and collapse/expand a thread</div>
+  <iframe src="demos/reddit-nested-comments.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Data model — self-referential tree
+const thread = [
+  { id: 1, author: 'sid_dev', text: '...', votes: 12, collapsed: false, replies: [
+    { id: 2, author: 'priya_k', text: '...', votes: 5, collapsed: false, replies: [] },
+  ]},
+];
+
+// ONE recursive function renders infinite depth
+function renderComment(comment) {
+  return `
+    &lt;div class="comment"&gt;
+      &lt;div class="comment-body"&gt;${comment.author}: ${comment.text}&lt;/div&gt;
+      ${comment.replies.length ? `
+        &lt;div class="children"&gt;
+          ${comment.replies.map(renderComment).join('')}
+        &lt;/div&gt;
+      ` : ''}
+    &lt;/div&gt;
+  `;
+}
+
+// Recursive search — needed because the target comment can be at any depth
+function findComment(id, nodes) {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const found = findComment(id, node.replies);
+    if (found) return found;
+  }
+  return null;
+}
+
+function addReply(parentId, text) {
+  const parent = findComment(parentId, thread);
+  parent.replies.push({ id: Date.now(), author: 'you', text, votes: 0, collapsed: false, replies: [] });
+  render(); // full re-render is fine for a small demo; production apps diff/patch instead
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How would you avoid re-rendering the ENTIRE tree on one vote click?</strong> In React: key each comment by id and let the framework's reconciliation diff only the changed subtree; in vanilla JS: target-update just that node's DOM element instead of re-rendering the whole list.</li>
+  <li><strong>How do you fetch a huge thread efficiently — load everything upfront?</strong> No — lazy-load replies per comment ("load more replies" pagination at each node) rather than fetching the full tree in one API call, especially for popular threads with thousands of comments.</li>
+  <li><strong>What data structure would you use server-side to store this efficiently?</strong> Adjacency list (each comment stores <code>parentId</code>) is simplest to write; for fast "get whole subtree" reads at scale, a materialized path or nested-set model trades write complexity for read speed.</li>
+  <li><strong>How do you handle extremely deep nesting on mobile?</strong> Cap visual indent depth and add a "Continue thread →" link that navigates to a new view rooted at that comment, rather than indenting forever.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="image-slider">2. Image Slider / Carousel</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Flipkart, Amazon, Myntra, most e-commerce/media frontends</p>
+
+<h3>Problem Statement</h3>
+<p>Build a carousel: next/prev navigation, dot indicators, autoplay with pause-on-hover, keyboard navigation, and wrap-around (last slide → next goes to first).</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Circular indexing:</strong> <code>index = (index + delta + length) % length</code> handles wrap-around in both directions in one line — the classic trick that avoids manual boundary if/else checks.</li>
+  <li><strong>CSS transform-based sliding:</strong> move a flex track with <code>translateX(-index * 100%)</code> and a CSS transition — GPU-accelerated, smoother than animating <code>left/margin</code>.</li>
+  <li><strong>Autoplay lifecycle:</strong> an interval timer that must be cleared on hover (pause) and restarted on mouse-leave, and reset whenever the user manually navigates (so autoplay doesn't fight a manual click).</li>
+  <li><strong>Accessibility:</strong> keyboard arrow-key support, and ideally <code>aria-live</code>/<code>role="listbox"</code> semantics plus pausing autoplay for users who navigate manually or reduce-motion preference.</li>
+  <li><strong>Lazy image loading:</strong> real carousels should lazy-load images not yet visible (<code>loading="lazy"</code>, or only mount the image tag for the current + adjacent slides) to avoid loading all images upfront.</li>
+</ul>
+
+<h3>Hands-On — Carousel with Autoplay, Dots, Keyboard Nav</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — hover to pause autoplay, use arrow keys or dots to navigate</div>
+  <iframe src="demos/image-slider.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>let index = 0;
+const track = document.getElementById('track');
+
+function updateTransform() {
+  track.style.transform = `translateX(-${index * 100}%)`;
+}
+
+// Circular indexing — works for go(1) AND go(-1) from any position
+function go(delta) {
+  index = (index + delta + slides.length) % slides.length;
+  updateTransform();
+  resetAutoplay();
+}
+
+let timer;
+function startAutoplay() { timer = setInterval(() =&gt; go(1), 3000); }
+function resetAutoplay() { clearInterval(timer); startAutoplay(); }
+
+slider.addEventListener('mouseenter', () =&gt; clearInterval(timer));
+slider.addEventListener('mouseleave', startAutoplay);
+document.addEventListener('keydown', (e) =&gt; {
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you make slide transitions buttery smooth on low-end devices?</strong> Animate <code>transform</code> (compositor-only property), never <code>left</code>/<code>width</code> which trigger layout/paint every frame.</li>
+  <li><strong>How do you support touch/swipe on mobile?</strong> Track <code>touchstart</code>/<code>touchmove</code>/<code>touchend</code> delta-x, and trigger <code>go(1)</code>/<code>go(-1)</code> if the swipe exceeds a distance threshold.</li>
+  <li><strong>How do you avoid loading all images upfront for a 20-slide carousel?</strong> Only render <code>&lt;img&gt;</code> src for the current slide ± 1 (windowed rendering), or use native <code>loading="lazy"</code> plus a low-res placeholder/blur-up.</li>
+  <li><strong>How do you make it accessible?</strong> <code>aria-roledescription="carousel"</code>, <code>aria-live="polite"</code> region announcing slide changes, and pause autoplay entirely for <code>prefers-reduced-motion</code>.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase3-state-management-multi-language.html">← Phase 3: State Management & Multi-Language</a>
+  <a href="lld-phase5-pagination-part1-part2.html">Phase 5: Pagination Part 1 & 2 →</a>
+</div>
+
+</main>
+</body>
+</html>

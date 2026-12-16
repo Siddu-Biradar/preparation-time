@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Language Support (i18n)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 10px; color: #333; }
+  .lang-row { text-align: center; margin-bottom: 16px; }
+  select { padding: 8px 12px; border-radius: 6px; border: 1.5px solid #ddd; font-size: 13px; }
+  .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .card h2 { color: #1a5276; margin-bottom: 8px; }
+  .card p { color: #444; font-size: 14px; margin-bottom: 12px; }
+  button { padding: 8px 14px; border: none; border-radius: 6px; background: #4a90d9; color: #fff; cursor: pointer; font-size: 13px; }
+  .rtl { direction: rtl; text-align: right; }
+  .meta { font-size: 11px; color: #999; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌐 i18n — Locale-Driven UI</h1>
+  <div class="lang-row">
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="hi">Hindi (हिन्दी)</option>
+      <option value="ar">Arabic — RTL (العربية)</option>
+    </select>
+  </div>
+  <div class="card" id="card">
+    <h2 id="title"></h2>
+    <p id="body"></p>
+    <button id="cta"></button>
+    <div class="meta" id="meta"></div>
+  </div>
+</div>
+
+<script>
+// ---- translation dictionaries (in real apps: loaded lazily per-locale as JSON chunks) ----
+const dictionaries = {
+  en: { title: 'Welcome back!', body: 'You have {count} new notifications.', cta: 'View all', rtl: false, dateFmt: 'en-US' },
+  hi: { title: 'वापसी पर स्वागत है!', body: 'आपके पास {count} नई सूचनाएं हैं।', cta: 'सभी देखें', rtl: false, dateFmt: 'hi-IN' },
+  ar: { title: 'مرحبًا بعودتك!', body: 'لديك {count} إشعارات جديدة.', cta: 'عرض الكل', rtl: true, dateFmt: 'ar-EG' },
+};
+
+// ---- interpolation helper: replaces {placeholders} with real values ----
+function t(str, params = {}) {
+  return str.replace(/\{(\w+)\}/g, (_, key) => params[key] ?? `{${key}}`);
+}
+
+function applyLocale(locale) {
+  const dict = dictionaries[locale];
+  document.getElementById('title').textContent = dict.title;
+  document.getElementById('body').textContent = t(dict.body, { count: 3 });
+  document.getElementById('cta').textContent = dict.cta;
+  document.getElementById('card').classList.toggle('rtl', dict.rtl);
+  document.documentElement.setAttribute('lang', locale);
+  document.documentElement.setAttribute('dir', dict.rtl ? 'rtl' : 'ltr');
+
+  // Locale-aware number/date formatting — NOT just string translation
+  const formattedDate = new Intl.DateTimeFormat(dict.dateFmt, { dateStyle: 'long' }).format(new Date());
+  document.getElementById('meta').textContent = `Locale: ${locale} | Direction: ${dict.rtl ? 'RTL' : 'LTR'} | Today (Intl formatted): ${formattedDate}`;
+}
+
+document.getElementById('lang').addEventListener('change', (e) => applyLocale(e.target.value));
+applyLocale('en');
+</script>
+</body>
+</html>

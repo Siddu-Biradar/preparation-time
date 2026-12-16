@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 9: File Upload & Kanban Board</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 9</h1>
+  <p class="subtitle">File Upload with Progress (Chunked/Resumable) & Kanban Drag-and-Drop Board</p>
+  <div class="pill-row">
+    <span class="pill">Chunked Upload</span>
+    <span class="pill">Resumable Retry</span>
+    <span class="pill">HTML5 Drag & Drop API</span>
+    <span class="pill">Ordered Column State</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 9</strong>
+  <ol>
+    <li><a href="#file-upload">File Upload with Progress</a></li>
+    <li><a href="#kanban-board">Kanban Board (Drag &amp; Drop)</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="file-upload">1. File Upload with Progress (Chunked/Resumable)</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Dropbox, Google Drive-style products, JFrog/Artifactory-style upload flows</p>
+
+<h3>Problem Statement</h3>
+<p>Build a file upload widget: drag-and-drop zone, per-file progress bar, cancel in-flight uploads, and retry a failed upload — ideally resuming from where it failed rather than restarting from zero.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Progress reporting:</strong> real uploads use <code>XMLHttpRequest.upload.onprogress</code> (native <code>fetch</code> doesn't expose upload progress) or chunked upload where progress = chunks-completed / total-chunks.</li>
+  <li><strong>Chunked/resumable upload:</strong> split large files into fixed-size chunks and upload sequentially (or in parallel with a concurrency cap); if a chunk fails, retry ONLY that chunk — never restart the whole file, which is what makes large uploads over flaky networks actually usable.</li>
+  <li><strong>Cancellation:</strong> an <code>AbortController</code> (or a simple cancelled-flag as in this demo) that stops issuing further chunk requests — must be checked before every chunk request begins.</li>
+  <li><strong>Per-file independent state:</strong> each file's upload is an independent state machine (idle → uploading → done/error/cancelled) — one file failing must not block or corrupt others uploading in parallel.</li>
+  <li><strong>Client-side validation before upload starts:</strong> file size/type checks up front save a wasted round-trip for files that will be rejected anyway.</li>
+</ul>
+
+<h3>Hands-On — Chunked Upload with Progress, Cancel &amp; Resumable Retry</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click the dropzone; one file is seeded to fail at 60% so you can test Retry</div>
+  <iframe src="demos/file-upload-progress.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Real XHR-based progress (fetch does NOT expose upload progress events)
+function uploadWithProgress(file, onProgress) {
+  return new Promise((resolve, reject) =&gt; {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload');
+    xhr.upload.onprogress = (e) =&gt; {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () =&gt; xhr.status === 200 ? resolve() : reject(new Error('Upload failed'));
+    xhr.onerror = () =&gt; reject(new Error('Network error'));
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.send(formData);
+  });
+}
+
+// Chunked/resumable approach — retry resumes from lastUploadedChunk, not from 0
+async function uploadChunked(file, chunkSize = 1024 * 1024) {
+  const totalChunks = Math.ceil(file.size / chunkSize);
+  for (let i = state.lastUploadedChunk; i &lt; totalChunks; i++) {
+    if (state.cancelled) return;
+    const chunk = file.slice(i * chunkSize, (i + 1) * chunkSize);
+    await uploadChunk(chunk, i, totalChunks); // server appends chunk i to the partial file
+    state.lastUploadedChunk = i + 1;          // persisted so a retry doesn't redo completed chunks
+    state.progress = Math.round(((i + 1) / totalChunks) * 100);
+  }
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you upload multiple large files without saturating the browser's connection limit?</strong> Cap concurrent uploads (e.g. 3 at a time) and queue the rest — browsers limit ~6 concurrent connections per host.</li>
+  <li><strong>How do you resume an upload after the user closes the tab and comes back later?</strong> Persist upload state (file identity hash + last completed chunk) in IndexedDB, and on reopen ask the server "what chunks do you already have for this upload session id?"</li>
+  <li><strong>How do you validate the file before/after upload?</strong> Client-side size/MIME-type check before starting (fast feedback); server-side content validation always required too — client checks are UX only, never a security boundary.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="kanban-board">2. Kanban Board (Drag &amp; Drop)</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Atlassian (literally builds Jira/Trello-style boards), Asana-style products</p>
+
+<h3>Problem Statement</h3>
+<p>Build a Trello/Jira-style board: multiple columns, cards can be dragged between columns and reordered within a column, and the underlying state must always reflect exactly what's rendered.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>State model: columns own ORDERED card-id arrays:</strong> <code>{ todo: { cardIds: [1,2] }, done: { cardIds: [4] } }</code> — card content lives in a separate normalized <code>cards</code> map keyed by id, so moving a card is just moving an id between arrays, never copying/mutating card data.</li>
+  <li><strong>HTML5 Drag and Drop API:</strong> <code>draggable="true"</code> + <code>dragstart</code>/<code>dragover</code>/<code>drop</code>/<code>dragend</code> events. <code>dragover</code> MUST call <code>preventDefault()</code> or the drop event will never fire — the single most common bug in this problem.</li>
+  <li><strong>Drop target = column, not card:</strong> the column element is the drop zone; dropping computes which column received the card and (for reordering) which index within it based on drop position.</li>
+  <li><strong>Optimistic move + server sync:</strong> update local state immediately when dropped (instant visual feedback), then persist the move to the backend — roll back the local state if the persist call fails.</li>
+  <li><strong>Visual drag feedback:</strong> dim the dragged card (<code>.dragging</code> class), highlight the hovered drop-target column (<code>.dragover</code> class) — both purely CSS-driven from drag event listeners.</li>
+</ul>
+
+<h3>Hands-On — Cross-Column Drag &amp; Drop</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — drag a card between columns</div>
+  <iframe src="demos/kanban-drag-drop.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>let draggedCardId = null;
+
+function onDragStart(e, cardId) { draggedCardId = cardId; }
+
+// MUST preventDefault in dragover, or drop will never fire — the #1 bug in this problem
+function onDragOver(e) { e.preventDefault(); }
+
+function onDrop(e, targetColId) {
+  e.preventDefault();
+  // Remove the card id from whichever column currently holds it
+  for (const col of Object.values(columns)) {
+    const idx = col.cardIds.indexOf(draggedCardId);
+    if (idx !== -1) col.cardIds.splice(idx, 1);
+  }
+  columns[targetColId].cardIds.push(draggedCardId); // append to target column
+  draggedCardId = null;
+  render();
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you support reordering WITHIN a column, not just moving between columns?</strong> Compute the drop index from the mouse Y position relative to sibling cards' bounding rects, and <code>splice</code> the card into that index instead of always pushing to the end.</li>
+  <li><strong>How do you make this work on touch devices (no native HTML5 DnD support on mobile Safari historically)?</strong> Use pointer events (<code>pointerdown</code>/<code>pointermove</code>/<code>pointerup</code>) with manual position tracking, or a library like <code>@dnd-kit</code>/<code>react-beautiful-dnd</code> that abstracts this.</li>
+  <li><strong>How do you keep two users' boards in sync in real time?</strong> Broadcast the move (card id, source column, target column, index) over a WebSocket (ties back to Phase 6) and apply it as a remote-originated state update on other clients.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase8-toast-notification-chat-ui.html">← Phase 8: Toast/Notification &amp; Chat UI</a>
+  <a href="lld-phase10-form-wizard-microfrontend.html">Phase 10: Form Wizard &amp; Micro-Frontend Architecture →</a>
+</div>
+
+</main>
+</body>
+</html>

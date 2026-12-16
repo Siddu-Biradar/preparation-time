@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 10: Form Wizard & Micro-Frontend Architecture</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 10</h1>
+  <p class="subtitle">Multi-Step Form Wizard & Micro-Frontend Architecture</p>
+  <div class="pill-row">
+    <span class="pill">Shared Wizard State</span>
+    <span class="pill">Per-Step Validation</span>
+    <span class="pill">Module Federation</span>
+    <span class="pill">Runtime Remote Loading</span>
+  </div>
+</div>
+
+<div class="callout">
+<strong>Note on relevance:</strong> Micro-Frontend Architecture is directly relevant to your own <code>bdg-sw-devx-di-web-component</code> repo, which builds <code>mcmp-devops-overview-ui</code> both as a standalone app AND as a packaged web component consumed by a host shell — that's a micro-frontend pattern (just script/web-component-based rather than webpack Module Federation).
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 10</strong>
+  <ol>
+    <li><a href="#form-wizard">Multi-Step Form Wizard</a></li>
+    <li><a href="#microfrontend">Micro-Frontend Architecture</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="form-wizard">1. Multi-Step Form Wizard</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Razorpay (onboarding/KYC flows), Flipkart (checkout), any signup/onboarding-heavy product</p>
+
+<h3>Problem Statement</h3>
+<p>Build a multi-step form: a progress indicator, per-step validation that blocks "Next" until the current step is valid, free navigation back to previous steps, and data that persists across all steps until final submit.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>One shared state object across all steps:</strong> a single <code>wizardData</code> object (not per-step local state) so navigating back and forth never loses previously entered values.</li>
+  <li><strong>Validate only the CURRENT step to advance:</strong> don't validate the whole form up front — block "Next" only on the active step's fields; going "Back" should never re-trigger validation (the user is allowed to leave earlier steps incomplete while reviewing).</li>
+  <li><strong>Step config as data, not hardcoded JSX/markup per step:</strong> similar spirit to Config-Driven UI (Phase 1) — an array of step definitions (title + fields) driving a generic step renderer scales to N steps without N hardcoded components.</li>
+  <li><strong>Progress indicator reflects real state:</strong> "done" steps are ones already passed, not just "steps before the current index" — matters if you allow jumping directly to a completed step via the indicator.</li>
+  <li><strong>Final review/submit step:</strong> a dedicated last step showing a summary of everything collected, giving the user a chance to double check before the actual submit/API call fires.</li>
+</ul>
+
+<h3>Hands-On — 3-Step Wizard with Validation &amp; Persisted State</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — fill step 1, go to step 2, then go back — your step 1 data is still there</div>
+  <iframe src="demos/multi-step-form-wizard.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>const wizardData = {};       // ONE object, shared across every step
+let currentStep = 0;
+
+const steps = [
+  { title: 'Account Info', fields: [{ name: 'email', required: true }] },
+  { title: 'Choose Plan',  fields: [{ name: 'plan', required: true }] },
+  { title: 'Review',       fields: [] },
+];
+
+function validateStep(index) {
+  return steps[index].fields.every(f =&gt; !f.required || wizardData[f.name]);
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return; // block advance until THIS step passes
+  currentStep++;
+  render();
+}
+
+function goBack() {
+  currentStep--;   // no validation on the way back — data already in wizardData is preserved
+  render();
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you persist progress if the user refreshes the browser mid-wizard?</strong> Sync <code>wizardData</code> + <code>currentStep</code> to <code>sessionStorage</code>/<code>localStorage</code> on every change, and rehydrate on mount.</li>
+  <li><strong>How do you handle a step whose validity depends on an earlier step's answer (conditional steps)?</strong> Compute the step list dynamically from <code>wizardData</code> (e.g. skip a "Company Details" step if "Account Type" = Individual) rather than a static array.</li>
+  <li><strong>How do you sync step state to the URL for deep-linking/back-button support?</strong> Reflect <code>currentStep</code> in the URL (e.g. <code>?step=2</code>) and read it on load, same idea as Phase 2's routing.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="microfrontend">2. Micro-Frontend Architecture</h2>
+<span class="difficulty d-expert">EXPERT</span>
+<p class="companies">Asked at: large orgs with multiple independent frontend teams (Amazon, IKEA, Spotify-style platform teams)</p>
+
+<h3>Problem Statement</h3>
+<p>Design a frontend architecture where multiple independently-developed, independently-deployed teams each own a piece of one product (e.g. a "host shell" that composes separately-shipped "remote" widgets) — without every team needing to coordinate a single monolithic release.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Host (shell) vs Remote (micro-frontend):</strong> the host owns the page layout/routing/auth and loads remotes at RUNTIME; remotes are built and deployed completely independently of the host and of each other.</li>
+  <li><strong>Integration approaches:</strong>
+    <ul>
+      <li><strong>Build-time (NPM package):</strong> simplest, but requires a host rebuild/redeploy for every remote change — defeats the main point of micro-frontends.</li>
+      <li><strong>Runtime via Module Federation (Webpack 5):</strong> host fetches a remote's <code>remoteEntry.js</code> manifest over the network at runtime and dynamically imports its exposed modules — no host rebuild needed when a remote ships.</li>
+      <li><strong>Runtime via Web Components:</strong> a remote is packaged as a custom element (exactly what your <code>bdg-sw-devx-di-web-component</code> repo does — <code>&lt;mcmp-devops-overview-ui&gt;</code>); the host just drops a script tag and the custom element tag, framework-agnostic on both sides.</li>
+      <li><strong>iframes:</strong> maximum isolation (separate JS/CSS realm entirely) at the cost of harder cross-app communication and worse UX (separate scroll contexts, etc.) — used when isolation matters more than integration smoothness.</li>
+    </ul>
+  </li>
+  <li><strong>Shared dependencies:</strong> if every remote bundles its own React/Angular, users download the framework N times — Module Federation supports "shared" singleton dependencies (with version negotiation) to avoid this; Web-Component approaches often just accept per-remote framework duplication for stronger isolation.</li>
+  <li><strong>Cross-remote communication:</strong> remotes shouldn't import each other directly (breaks independence) — use custom events, a shared minimal event bus, or the host mediating messages between remotes.</li>
+  <li><strong>Independent deploy pipelines:</strong> each remote has its own CI/CD, versioning, and can roll back independently — this is the actual organizational payoff, not just a technical trick.</li>
+</ul>
+
+<h3>Hands-On — Host Dynamically Loading Remote Modules at Runtime</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — "Load Remote A/B" simulates the host fetching and mounting an independently-deployed remote</div>
+  <iframe src="demos/microfrontend-simulation.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Simplified concept behind Webpack Module Federation:
+// The remote exposes a manifest (remoteEntry.js) the host fetches AT RUNTIME.
+const remoteRegistry = {
+  remoteA: { version: '1.2.0', mount(container) { container.innerHTML = '...'; } },
+};
+
+async function loadRemote(remoteKey) {
+  // Real Module Federation equivalent:
+  // await __webpack_init_sharing__('default');
+  // const container = window[remoteKey];        // global exposed by the fetched remoteEntry.js
+  // await container.init(__webpack_share_scopes__.default);
+  // const factory = await container.get('./Widget');
+  // const Module = factory();
+
+  const remote = remoteRegistry[remoteKey];        // simulated fetch of the remote's manifest
+  remote.mount(document.getElementById('slot'));   // mount its exposed module into the host's DOM
+}
+
+// Web-Component equivalent (what this workspace's own web-component repo does):
+// &lt;script src="https://cdn.example.com/dash-overview-ui/main.js"&gt;&lt;/script&gt;
+// &lt;mcmp-devops-overview-ui host-url="..."&gt;&lt;/mcmp-devops-overview-ui&gt;</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you version remotes without breaking the host?</strong> Semantic versioning on each remote's exposed contract + the host pinning a compatible version range, plus contract/integration tests run in CI before a remote can deploy.</li>
+  <li><strong>How do you avoid CSS bleeding between host and remotes?</strong> Shadow DOM (native style encapsulation, what Web Components give you for free) or strict CSS naming/scoping conventions (BEM + unique prefixes) if not using Shadow DOM.</li>
+  <li><strong>What's the biggest downside of micro-frontends?</strong> Duplicated framework/dependency payload (unless shared deps are configured carefully) and harder end-to-end testing/debugging across independently deployed pieces — it trades organizational scalability for some technical overhead.</li>
+  <li><strong>When would you NOT use micro-frontends?</strong> Small team, single product, no need for independent deploys — the coordination/tooling overhead isn't worth it; a well-modularized monolith frontend is usually simpler and faster to ship.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase9-file-upload-kanban-board.html">← Phase 9: File Upload &amp; Kanban Board</a>
+  <a href="lld-phase11-offline-pwa-search-filters.html">Phase 11: Offline-First/PWA &amp; Search Filters →</a>
+</div>
+
+</main>
+</body>
+</html>

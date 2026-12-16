@@ -153,7 +153,7 @@
 
 <div class="q-card">
   <h4>Q12: Explain Angular Signals and their performance benefits. <span class="difficulty d-medium">Medium</span></h4>
-  <p><strong>A:</strong> Signals provide fine-grained reactivity: only template bindings that read a changed signal update (not entire component). computed() is lazy + memoized — only recalculates when dependencies change. Enables zoneless Angular (removes 35KB zone.js, eliminates unnecessary CD triggers). Better than OnPush because updates are binding-level, not component-level.</p>
+  <p><strong>A:</strong> Signals provide fine-grained reactivity: only template bindings that read a changed signal update (not entire component). computed() is lazy + memoized — only recalculates when dependencies change. Enables zoneless Angular (removes zone.js — ~35KB minified/~11-12KB gzipped — eliminates unnecessary CD triggers; stable via provideZonelessChangeDetection() since Angular v20). Better than OnPush because updates are binding-level, not component-level.</p>
 </div>
 
 <div class="q-card">
@@ -183,7 +183,7 @@
 
 <div class="q-card">
   <h4>Q18: What is Zone.js and its performance impact? <span class="difficulty d-hard">Hard</span></h4>
-  <p><strong>A:</strong> Zone.js monkey-patches ALL async APIs (setTimeout, Promise, addEventListener) to detect when async operations complete, triggering Angular's change detection. Impact: 35KB bundle addition, every async event triggers full CD tree walk, mousemove/scroll cause unnecessary CD. Fix: <code>runOutsideAngular()</code> for non-Angular operations, OnPush strategy, and future zoneless approach with signals.</p>
+  <p><strong>A:</strong> Zone.js monkey-patches ALL async APIs (setTimeout, Promise, addEventListener) to detect when async operations complete, triggering Angular's change detection. Impact: ~35KB minified (~11-12KB gzipped) bundle addition, every async event triggers full CD tree walk, mousemove/scroll cause unnecessary CD. Fix: <code>runOutsideAngular()</code> for non-Angular operations, OnPush strategy, and zoneless approach with signals (stable since Angular v20).</p>
 </div>
 
 <div class="q-card">

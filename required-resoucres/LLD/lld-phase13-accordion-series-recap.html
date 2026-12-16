@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 13: Accordion & Series Recap</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+    .recap-table td:first-child { white-space: nowrap; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 13 (Final)</h1>
+  <p class="subtitle">Accordion (Single/Multi-Open) & Full Series Recap</p>
+  <div class="pill-row">
+    <span class="pill">Compound Component</span>
+    <span class="pill">Single vs Multi-Open Mode</span>
+    <span class="pill">Series Recap</span>
+    <span class="pill">Interview Framework</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 13</strong>
+  <ol>
+    <li><a href="#accordion">Accordion</a></li>
+    <li><a href="#recap">Full Series Recap (All 13 Phases)</a></li>
+    <li><a href="#framework">How to Structure Any LLD Interview Answer</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="accordion">1. Accordion</h2>
+<span class="difficulty d-easy">EASY-MEDIUM</span>
+<p class="companies">Asked at: nearly every frontend machine-coding round as a warm-up problem</p>
+
+<h3>Problem Statement</h3>
+<p>Build an accordion (FAQ-style collapsible sections) supporting two modes: only one panel open at a time (closing others automatically), or multiple panels open independently — plus keyboard accessibility.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Compound component coordination:</strong> same pattern as Component Design (Phase 1) — the parent Accordion holds the "which item(s) are open" state; each Item is a dumb renderer of its own <code>open</code> boolean. Switching modes is purely a parent-level policy change, not a per-item change.</li>
+  <li><strong>Single-open mode:</strong> opening item N must close every other item — the parent iterates and closes all, then opens (or fully closes, if re-clicking the already-open one) the target.</li>
+  <li><strong>Multi-open mode:</strong> each item's open state toggles completely independently, with zero coordination between items.</li>
+  <li><strong>Smooth expand/collapse animation:</strong> animating <code>max-height</code> from 0 to a large-enough fixed value (not <code>height: auto</code>, which cannot be transitioned by CSS) is the standard technique — the actual content height doesn't need to be measured for this simplified approach, just capped generously.</li>
+  <li><strong>Accessibility:</strong> <code>role="button"</code> + <code>tabindex="0"</code> + <code>aria-expanded</code> on the header, and Enter/Space must trigger the same toggle as a click — a purely mouse-driven accordion fails basic a11y requirements.</li>
+</ul>
+
+<h3>Hands-On — Accordion with Single/Multi-Open Toggle</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — check "Allow multiple" to switch coordination modes</div>
+  <iframe src="demos/accordion-single-multi.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>let allowMultiple = false;
+
+function toggle(id) {
+  const clicked = items.find(i =&gt; i.id === id);
+  if (allowMultiple) {
+    clicked.open = !clicked.open;                 // fully independent
+  } else {
+    const wasOpen = clicked.open;
+    items.forEach(i =&gt; i.open = false);            // parent closes ALL others
+    clicked.open = !wasOpen;                        // re-open only if it wasn't already open
+  }
+  render();
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How would you animate to the EXACT content height instead of a generous fixed max-height?</strong> Measure <code>scrollHeight</code> of the panel content on open/close and set that as the transition target, or use the newer CSS <code>interpolate-size: allow-keywords</code> / <code>calc-size()</code> once broadly supported, which finally allows animating to/from <code>auto</code>.</li>
+  <li><strong>How does this relate to the Tabs component?</strong> Structurally almost identical (compound component, parent-coordinated "which is active" state) — the main difference is Tabs typically shows exactly one panel at a time with no "all closed" state, while Accordion supports zero, one, or many open.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="recap">2. Full Series Recap — All 13 Phases</h2>
+
+<table class="recap-table">
+  <tr><th>Phase</th><th>Topics</th></tr>
+  <tr><td><a href="lld-phase1-component-design-config-driven-ui.html">Phase 1</a></td><td>Component Design, Config-Driven UI</td></tr>
+  <tr><td><a href="lld-phase2-shimmer-ui-routing-protected-routes.html">Phase 2</a></td><td>Shimmer UI, Routing &amp; Protected Routes</td></tr>
+  <tr><td><a href="lld-phase3-state-management-multi-language.html">Phase 3</a></td><td>State Management + Libraries, Multi-Language (i18n)</td></tr>
+  <tr><td><a href="lld-phase4-reddit-nested-comments-image-slider.html">Phase 4</a></td><td>Reddit Nested Comments, Image Slider</td></tr>
+  <tr><td><a href="lld-phase5-pagination-part1-part2.html">Phase 5</a></td><td>Pagination Part 1 (Offset), Part 2 (Cursor)</td></tr>
+  <tr><td><a href="lld-phase6-real-time-updates-youtube-live-chat.html">Phase 6</a></td><td>Real-Time Updates, YouTube Live Chat</td></tr>
+  <tr><td><a href="lld-phase7-autocomplete-search-design-patterns.html">Phase 7</a></td><td>Autocomplete &amp; Search, Design Patterns Cheatsheet, Error Boundary, Virtualized Lists</td></tr>
+  <tr><td><a href="lld-phase8-toast-notification-chat-ui.html">Phase 8</a></td><td>Toast/Notification System, Chat/Messaging UI</td></tr>
+  <tr><td><a href="lld-phase9-file-upload-kanban-board.html">Phase 9</a></td><td>File Upload with Progress, Kanban Drag-and-Drop</td></tr>
+  <tr><td><a href="lld-phase10-form-wizard-microfrontend.html">Phase 10</a></td><td>Multi-Step Form Wizard, Micro-Frontend Architecture</td></tr>
+  <tr><td><a href="lld-phase11-offline-pwa-search-filters.html">Phase 11</a></td><td>Offline-First/PWA, Search with Filters/Facets</td></tr>
+  <tr><td><a href="lld-phase12-theming-infinite-scroll.html">Phase 12</a></td><td>Theming/Design Tokens, Infinite Scroll (IntersectionObserver)</td></tr>
+  <tr><td>Phase 13 (this page)</td><td>Accordion, Series Recap</td></tr>
+</table>
+
+<p style="font-size:10pt;color:var(--muted);margin-top:8px;">Cross-referenced from this series (built elsewhere, not duplicated): Debounce/Throttle, the scroll-event version of Infinite Scroll, Modal/Dialog, Toast (original version), Tabs, Form Validation, Drag &amp; Drop sortable list, Star Rating, Countdown Timer, Carousel — all in <a href="../JS/machine-coding-part1-ui-components.html">JS/machine-coding-part1-ui-components.html</a> and later JS machine-coding parts.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="framework">3. How to Structure Any LLD Interview Answer</h2>
+<p>Across all 25 topics in this series, the same 5-step structure works for whiteboarding a fresh LLD problem you haven't seen before:</p>
+<ol>
+  <li><strong>Clarify scope out loud:</strong> "Should this support X? What scale — hundreds or millions of rows? Real-time or eventually-consistent?" — LLD interviews reward asking, not assuming.</li>
+  <li><strong>Sketch the component tree:</strong> what are the pieces, who owns what state, what crosses component boundaries as props/events.</li>
+  <li><strong>Define the data flow &amp; API contract:</strong> what does the backend return, how does the UI request more/next data (offset vs cursor, WebSocket vs polling), what's the loading/error/empty state for each piece.</li>
+  <li><strong>Call out the tricky edge case FIRST, unprompted:</strong> race conditions (Autocomplete), page drift (Pagination), reconnect/backoff (Real-Time), DOM growth (Live Chat) — naming the edge case before being asked is what separates a senior answer from a junior one.</li>
+  <li><strong>Only then write code</strong> — for whichever slice the interviewer wants implemented, using the vocabulary/patterns from this series (renderer registries, pub/sub stores, cursors, compound components) by name.</li>
+</ol>
+
+<div class="nav-links">
+  <a href="lld-phase12-theming-infinite-scroll.html">← Phase 12: Theming &amp; Infinite Scroll</a>
+  <a href="lld-phase1-component-design-config-driven-ui.html">Phase 1: Component Design &amp; Config-Driven UI (loop) →</a>
+</div>
+
+</main>
+</body>
+</html>

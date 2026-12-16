@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routing & Protected Routes (mini SPA router)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 10px; color: #333; }
+  nav { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+  nav a { padding: 6px 12px; background: #fff; border: 1px solid #ddd; border-radius: 6px; text-decoration: none; color: #333; font-size: 12px; }
+  nav a.active { background: #4a90d9; color: #fff; border-color: #4a90d9; }
+  .auth-bar { text-align: center; margin-bottom: 16px; font-size: 12px; }
+  .auth-bar button { padding: 6px 12px; border-radius: 6px; border: none; background: #e74c3c; color: #fff; cursor: pointer; font-size: 12px; margin-left: 8px; }
+  .auth-bar button.login { background: #27ae60; }
+  .role-select { margin-left: 8px; }
+  .view { background: #fff; border-radius: 10px; padding: 20px; min-height: 140px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .view h3 { margin-bottom: 8px; color: #1a5276; }
+  .view.denied { color: #e74c3c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 Client-Side Router + Route Guards</h1>
+
+  <div class="auth-bar">
+    Status: <strong id="auth-status">Logged out</strong>
+    Role: <select id="role" class="role-select"><option value="user">user</option><option value="admin">admin</option></select>
+    <button class="login" id="login-btn">Login</button>
+    <button id="logout-btn">Logout</button>
+  </div>
+
+  <nav id="nav"></nav>
+  <div class="view" id="view"></div>
+</div>
+
+<script>
+// ---- tiny auth store ----
+const auth = { loggedIn: false, role: 'user' };
+
+// ---- route table with guard metadata ----
+const routes = {
+  '#/home':    { title: 'Home', public: true,  render: () => 'Public landing page — anyone can see this.' },
+  '#/profile': { title: 'Profile', public: false, render: () => `Welcome back! Role: <strong>${auth.role}</strong>` },
+  '#/admin':   { title: 'Admin', public: false, requiredRole: 'admin', render: () => 'Admin-only dashboard.' },
+};
+
+function isAuthorized(route) {
+  if (route.public) return true;
+  if (!auth.loggedIn) return false;
+  if (route.requiredRole && auth.role !== route.requiredRole) return false;
+  return true;
+}
+
+function renderNav() {
+  const nav = document.getElementById('nav');
+  const current = location.hash || '#/home';
+  nav.innerHTML = Object.keys(routes).map(path =>
+    `<a href="${path}" class="${path === current ? 'active' : ''}">${routes[path].title}</a>`
+  ).join('');
+}
+
+// ---- the guard: runs on every navigation, BEFORE rendering the view ----
+function renderRoute() {
+  const path = location.hash || '#/home';
+  const route = routes[path] || routes['#/home'];
+  const view = document.getElementById('view');
+
+  if (!isAuthorized(route)) {
+    if (!auth.loggedIn) {
+      view.innerHTML = `<h3>🔒 Redirected to Login</h3><p class="denied">You must be logged in to view "${route.title}". (In a real app: router.navigate('/login', { redirectTo: path }))</p>`;
+    } else {
+      view.innerHTML = `<h3>⛔ 403 — Forbidden</h3><p class="denied">Your role "${auth.role}" cannot access "${route.title}" (requires "${route.requiredRole}").</p>`;
+    }
+    renderNav();
+    return;
+  }
+
+  view.innerHTML = `<h3>${route.title}</h3><p>${route.render()}</p>`;
+  renderNav();
+}
+
+window.addEventListener('hashchange', renderRoute);
+
+document.getElementById('login-btn').addEventListener('click', () => {
+  auth.loggedIn = true;
+  auth.role = document.getElementById('role').value;
+  document.getElementById('auth-status').textContent = `Logged in (${auth.role})`;
+  renderRoute();
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  auth.loggedIn = false;
+  document.getElementById('auth-status').textContent = 'Logged out';
+  renderRoute();
+});
+
+document.getElementById('role').addEventListener('change', (e) => {
+  auth.role = e.target.value;
+  if (auth.loggedIn) document.getElementById('auth-status').textContent = `Logged in (${auth.role})`;
+  renderRoute();
+});
+
+if (!location.hash) location.hash = '#/home';
+renderRoute();
+</script>
+</body>
+</html>

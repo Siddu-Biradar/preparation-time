@@ -441,6 +441,36 @@ jobs:
 ]
 </pre>
 
+<h3>How the Lighthouse Performance Score (0-100) Is Actually Calculated</h3>
+<p>A very common interview follow-up: "You said Lighthouse gave 85 — what does that number actually mean?" It is <strong>not</strong> a simple pass/fail count — it's a <strong>weighted average</strong> of 5 metrics, each scored on a log-normal curve (not linear) against real-world HTTP Archive data, then combined:</p>
+<table>
+  <tr><th>Metric</th><th>Weight (Lighthouse 10+)</th><th>Why this weight</th></tr>
+  <tr><td>Total Blocking Time (TBT)</td><td>30%</td><td>Best lab proxy for interactivity/INP (Lighthouse can't measure real INP in a lab run)</td></tr>
+  <tr><td>Largest Contentful Paint (LCP)</td><td>25%</td><td>Core Web Vital, strongly correlates with perceived load speed</td></tr>
+  <tr><td>Cumulative Layout Shift (CLS)</td><td>25%</td><td>Core Web Vital, visual stability</td></tr>
+  <tr><td>First Contentful Paint (FCP)</td><td>10%</td><td>Early "something is happening" signal</td></tr>
+  <tr><td>Speed Index (SI)</td><td>10%</td><td>How quickly content is visually populated</td></tr>
+</table>
+<ul>
+  <li>Each raw metric value (e.g. LCP = 3.1s) is converted to a 0-100 sub-score via a <strong>log-normal scoring curve</strong> calibrated against real site data — this is why shaving 200ms off a fast site barely moves the score, but the same 200ms on a slow site can move it a lot (diminishing/increasing returns aren't linear).
+  <li>The 5 weighted sub-scores are summed to produce the final 0-100 score. Green = 90-100, Orange = 50-89, Red = 0-49.</li>
+  <li><strong>Gotcha:</strong> Lighthouse's score is a <em>lab</em> approximation. It never reports real INP (INP requires actual user interactions, which a scripted lab run doesn't have) — TBT is only used as a stand-in signal. This is exactly why you still need RUM in production, even with a perfect Lighthouse score.</li>
+  <li><strong>Gotcha:</strong> Weights change between Lighthouse versions (TBT's 30% weight and LCP/CLS's 25% each are current as of Lighthouse 10+; older versions weighted things differently) — don't memorize the numbers as permanent, understand that it's a weighted-average model.</li>
+</ul>
+
+<h3>WebPageTest — Deeper Synthetic Testing Walkthrough</h3>
+<p>Lighthouse runs a single simulated pass on one machine/location. <strong>WebPageTest</strong> (webpagetest.org, also has an API/CI mode) goes further for real-world synthetic testing:</p>
+<ul>
+  <li><strong>Multiple real test locations</strong>: run the same test from Mumbai, London, Virginia, etc. on real last-mile networks — not just one simulated throttle profile. Catches CDN/edge-location issues Lighthouse (single machine) can't.</li>
+  <li><strong>Filmstrip view</strong>: a frame-by-frame screenshot timeline of the page loading, so you can visually pinpoint exactly what the user saw at 1s, 2s, 3s — invaluable for explaining LCP/CLS issues to non-technical stakeholders.</li>
+  <li><strong>Waterfall chart</strong>: every network request as a horizontal bar (DNS/connect/SSL/TTFB/download phases color-coded) — better for diagnosing exact request-blocking/priority issues than DevTools' Network panel for a "shareable, point-in-time" report.</li>
+  <li><strong>Repeat view testing</strong>: runs both a "First View" (cold cache) and "Repeat View" (warm cache) pass automatically, showing exactly how much your caching strategy (Section 7, Phase 3) saves a returning visitor.</li>
+  <li><strong>Connection throttling presets</strong>: real named profiles (e.g. "3G Slow", "4G", "Cable") applied consistently, useful for a reproducible CI gate distinct from Lighthouse's own throttling.</li>
+</ul>
+<div class="callout">
+<strong>When to reach for WebPageTest instead of just Lighthouse:</strong> multi-geography debugging, needing a filmstrip to show a PM/stakeholder "here's literally what the user saw," or comparing first-view vs repeat-view caching impact — Lighthouse/DevTools alone don't give you these views as cleanly.
+</div>
+
 <h3>RUM vs Synthetic — When to Use Each</h3>
 <table>
   <tr><th>Aspect</th><th>RUM (Field)</th><th>Synthetic (Lab)</th></tr>
