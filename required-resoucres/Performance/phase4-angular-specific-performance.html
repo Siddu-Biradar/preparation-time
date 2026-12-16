@@ -429,7 +429,7 @@ geolocation.getCurrentPosition
 
 <h3>Performance Cost of Zone.js</h3>
 <ul>
-  <li><strong>Bundle size</strong>: ~35KB (gzipped) added to polyfills</li>
+  <li><strong>Bundle size</strong>: ~35KB minified (~11-12KB gzipped over the wire) added to polyfills</li>
   <li><strong>Monkey-patching overhead</strong>: Every async API call has wrapper function cost</li>
   <li><strong>Unnecessary CD triggers</strong>: mousemove, scroll, requestAnimationFrame all trigger CD</li>
   <li><strong>Third-party library conflicts</strong>: Some libraries don't work well with patched APIs</li>
@@ -528,24 +528,30 @@ constructor(private ngZone: NgZone, private cdr: ChangeDetectorRef) {
 </ul></details></div>
 
 <h3>Why Zoneless?</h3>
+<div class="callout">
+<strong>Version timeline (don't misquote this in an interview):</strong> Zoneless CD shipped as <em>experimental</em> in Angular <strong>v18-v19</strong> via <code>provideExperimentalZonelessChangeDetection()</code>. It graduated to a <strong>stable, non-experimental API</strong> in <strong>v20</strong> — renamed to <code>provideZonelessChangeDetection()</code>. As of <strong>v21+</strong> it is the <strong>default</strong> for new projects (zone.js is opt-in instead). Always check the Angular version you're targeting before naming the API in an interview.
+</div>
 <pre>
-// Angular 18+ experimental: provideExperimentalZonelessChangeDetection()
-// Angular 19+: stable zoneless support
+// Angular v18-v19 (experimental):
+import { provideExperimentalZonelessChangeDetection } from '@angular/core';
+
+// Angular v20+ (stable API name):
+import { provideZonelessChangeDetection } from '@angular/core';
 
 // Benefits:
-// 1. Remove 35KB of zone.js from bundle
+// 1. Remove zone.js from bundle (~35KB minified / ~11-12KB gzipped)
 // 2. No unnecessary CD triggers (scroll, mousemove, timers)
 // 3. Better performance with signals (fine-grained updates)
 // 4. Better compatibility with third-party libraries
 // 5. Simpler mental model (explicit reactivity)
 
-// bootstrap.ts
+// bootstrap.ts (Angular v20+)
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideExperimentalZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideExperimentalZonelessChangeDetection()
+    provideZonelessChangeDetection()
     // No zone.js import needed in polyfills!
   ]
 });
@@ -1136,6 +1142,37 @@ export const appConfig = {
 }
 </pre>
 
+<h3>Standalone Components — Why They Help Bundle Size & Tree-Shaking</h3>
+<p>Since Angular 14 (stable/default pattern from Angular 17+), components/directives/pipes can be declared <code>standalone: true</code> and skip <code>NgModule</code>s entirely. This isn't just a syntax preference — it has real, measurable performance implications:</p>
+<ul>
+  <li><strong>No NgModule metadata to parse/compile</strong>: Every <code>NgModule</code> carries compiler-generated bookkeeping (declarations, providers, bootstrap arrays). Removing the module layer removes that generated code from the bundle and from Ivy's compilation work.</li>
+  <li><strong>Explicit, per-component imports enable finer tree-shaking</strong>: A standalone component's <code>imports: [...]</code> array lists <em>exactly</em> what that component uses. The bundler can trace a tighter dependency graph than with NgModules, where a huge shared "SharedModule" often drags in components/pipes/directives a given feature never actually uses (a very common source of bundle bloat in legacy Angular apps).</li>
+  <li><strong>No forced eager loading via module graph</strong>: With NgModules, importing a module for ONE component pulls in everything else that module declares/exports. Standalone components let the Angular compiler and bundler only include what's directly referenced, which pairs naturally with per-component <code>@defer</code> and route-level <code>loadComponent()</code> lazy loading (see Section 10).</li>
+  <li><strong>Simpler DI graph</strong>: <code>providers</code> can be scoped directly to the component/route via <code>ApplicationConfig</code>/route <code>providers</code>, avoiding module-level provider chains that keep services (and their dependencies) alive/bundled longer than necessary.</li>
+</ul>
+<pre>
+// Standalone component — no NgModule needed
+@Component({
+  selector: 'app-product-card',
+  standalone: true,               // default since Angular 17, can be omitted from v19+
+  imports: [CommonModule, RouterLink],  // exactly what THIS component needs — nothing more
+  template: `...`
+})
+export class ProductCardComponent {}
+
+// Route-level standalone lazy loading (no lazy NgModule wrapper required)
+export const routes: Routes = [
+  {
+    path: 'products',
+    loadComponent: () =>
+      import('./product-list.component').then(m => m.ProductListComponent)
+  }
+];
+</pre>
+<div class="callout">
+<strong>Interview one-liner:</strong> "Standalone components reduce bundle size because they remove NgModule bookkeeping code and let the bundler tree-shake per-component `imports` precisely, instead of pulling in an entire SharedModule's worth of declarations for one component."
+</div>
+
 <h3>Bundle Budget Strategy</h3>
 <pre>
 // Set strict budgets to catch regressions:
@@ -1388,7 +1425,7 @@ export class DataComponent implements OnInit {
 <h3>Intermediate Level</h3>
 <ol>
   <li><strong>Q: Explain Zone.js and its performance implications.</strong><br>
-    A: Zone.js monkey-patches all async APIs (setTimeout, Promise, addEventListener, etc.) to detect when async operations complete, triggering Angular's change detection. Performance impact: (1) 35KB bundle size addition, (2) Every async operation triggers full CD tree walk, (3) mousemove/scroll events cause unnecessary CD cycles, (4) Third-party code can trigger unneeded CD. Mitigation: runOutsideAngular() for operations that don't need CD, OnPush strategy, and the future zoneless approach with signals.</li>
+    A: Zone.js monkey-patches all async APIs (setTimeout, Promise, addEventListener, etc.) to detect when async operations complete, triggering Angular's change detection. Performance impact: (1) ~35KB minified (~11-12KB gzipped) bundle size addition, (2) Every async operation triggers full CD tree walk, (3) mousemove/scroll events cause unnecessary CD cycles, (4) Third-party code can trigger unneeded CD. Mitigation: runOutsideAngular() for operations that don't need CD, OnPush strategy, and the zoneless approach with signals (stable since Angular v20 via provideZonelessChangeDetection(), default in v21+).</li>
 
   <li><strong>Q: How do Angular Signals improve performance over the traditional approach?</strong><br>
     A: Signals provide fine-grained reactivity: (1) Only template bindings that READ a changed signal update (not the entire component tree). (2) computed() values are lazy and memoized — only recalculate when dependencies change. (3) No Zone.js needed — signals notify Angular directly about changes. (4) No need for async pipe boilerplate. (5) Better than OnPush because updates are binding-level granular, not component-level.</li>

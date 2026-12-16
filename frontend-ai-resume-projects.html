@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2 Portfolio Projects — Frontend + RAG + Agents (Resume-Shortlisting Edition)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#11151f; --panel-2:#161c29; --border:#242c3d;
+    --text:#e6e9f2; --muted:#8b93a7; --accent:#5eead4; --accent-2:#a78bfa;
+    --accent-3:#fb923c; --danger:#f87171; --good:#4ade80; --code:#0d1420;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #17203a 0%, var(--bg) 60%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    line-height:1.65;
+  }
+  a{color:var(--accent)}
+  header{padding:56px 24px 32px; text-align:center; border-bottom:1px solid var(--border)}
+  header .kicker{
+    display:inline-block; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--accent-3); border:1px solid rgba(251,146,60,.35); background:rgba(251,146,60,.08);
+    padding:6px 14px; border-radius:999px; margin-bottom:18px;
+  }
+  header h1{margin:0 0 14px; font-size:clamp(28px,4.2vw,44px); letter-spacing:-.5px}
+  header h1 span{color:var(--accent)}
+  header p{max-width:820px; margin:0 auto; color:var(--muted); font-size:16.5px}
+  .container{max-width:1180px; margin:0 auto; padding:28px 22px 80px}
+
+  .toc{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:26px 0 6px;
+  }
+  .toc a{
+    font-size:13px; color:var(--text); text-decoration:none; border:1px solid var(--border);
+    background:var(--panel); padding:8px 14px; border-radius:999px;
+  }
+  .toc a:hover{border-color:var(--accent)}
+
+  .callout{
+    background:linear-gradient(135deg, rgba(94,234,212,.08), rgba(167,139,250,.08));
+    border:1px solid rgba(94,234,212,.28); border-radius:14px; padding:22px 26px; margin:28px 0;
+  }
+  .callout h2{margin:0 0 10px; font-size:19px; color:var(--accent)}
+  .callout p{margin:0 0 8px}
+  .callout ul{margin:8px 0 0; padding-left:20px}
+
+  .why-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:18px}
+  .why-card{background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:16px 18px}
+  .why-card b{color:var(--accent-2)}
+
+  .project{
+    background:var(--panel); border:1px solid var(--border); border-radius:18px;
+    padding:32px 32px 28px; margin:44px 0; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .project::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+  }
+  .project.p1::before{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .project.p2::before{background:linear-gradient(90deg,var(--accent-3),var(--accent-2))}
+  .project .eyebrow{font-size:12.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted)}
+  .project h2{margin:6px 0 6px; font-size:clamp(22px,3vw,30px)}
+  .project .tagline{color:var(--muted); font-size:16px; margin:0 0 18px; max-width:900px}
+
+  .badge-row{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px}
+  .badge{font-size:12.5px; padding:5px 11px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)}
+  .badge.hot{border-color:rgba(251,146,60,.5); color:var(--accent-3); background:rgba(251,146,60,.08)}
+
+  h3.section-h{font-size:16px; margin:26px 0 10px; color:var(--accent-2); text-transform:uppercase; letter-spacing:1px}
+
+  .mermaid{background:var(--code); border:1px solid var(--border); border-radius:12px; padding:18px; margin:10px 0}
+
+  table{width:100%; border-collapse:collapse; margin:10px 0 6px; font-size:14.5px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top}
+  th{color:var(--accent); font-size:13px; text-transform:uppercase; letter-spacing:.5px}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  code{background:var(--code); border:1px solid var(--border); padding:1px 6px; border-radius:5px; font-size:.9em}
+
+  .stack-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:12px 0}
+  .stack-card{background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:16px 18px}
+  .stack-card h4{margin:0 0 8px; font-size:14px; color:var(--accent)}
+  .stack-card ul{margin:0; padding-left:18px; font-size:13.8px; color:var(--text)}
+  .stack-card li{margin:3px 0}
+
+  .hardproblems{display:grid; gap:10px; margin:10px 0}
+  .hp{display:flex; gap:12px; background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:12px 16px}
+  .hp .n{font-weight:700; color:var(--accent-3); min-width:26px}
+
+  .resume-box{
+    background:linear-gradient(135deg, rgba(74,222,128,.08), rgba(94,234,212,.06));
+    border:1px solid rgba(74,222,128,.35); border-radius:12px; padding:18px 20px; margin:14px 0;
+  }
+  .resume-box h4{margin:0 0 10px; color:var(--good); font-size:14px; text-transform:uppercase; letter-spacing:.5px}
+  .resume-box ul{margin:0; padding-left:20px}
+  .resume-box li{margin:6px 0}
+
+  .timeline{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:10px 0}
+  .tl-step{background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:12px 14px; text-align:center}
+  .tl-step .wk{font-size:11px; color:var(--muted); text-transform:uppercase}
+  .tl-step .desc{font-size:13px; margin-top:4px}
+
+  .matrix{overflow-x:auto}
+  .matrix table{min-width:640px}
+  .yes{color:var(--good); font-weight:700}
+
+  footer{text-align:center; color:var(--muted); font-size:13px; padding:30px 0; border-top:1px solid var(--border)}
+  .final-note{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:22px 26px; margin:36px 0;
+  }
+  .final-note h2{margin-top:0; font-size:19px; color:var(--accent-3)}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="kicker">Architect's Pick · 2026 UI Hiring Bar</span>
+  <h1>Two Projects That Get a <span>Frontend Resume</span> Shortlisted</h1>
+  <p>Not "another ChatGPT clone." Two builds engineered specifically to hit every keyword an ATS and a
+  hiring panel scan for in 2026 UI/Frontend + AI job descriptions — RAG, agents, tool-calling, streaming UI,
+  evals — while staying inside what a frontend engineer can genuinely own end to end.</p>
+</header>
+
+<div class="container">
+
+  <div class="toc">
+    <a href="#why">Why These 2</a>
+    <a href="#project1">Project 1 — DevOps Copilot (RAG + Agent)</a>
+    <a href="#project2">Project 2 — Agent Orchestration Studio (Hard UI)</a>
+    <a href="#matrix">Resume Keyword Matrix</a>
+    <a href="#sequence">Build Sequence</a>
+  </div>
+
+  <section id="why" class="callout">
+    <h2>Why exactly these two, and not the usual tutorial projects</h2>
+    <p>Most "AI portfolio projects" frontend devs ship are a chat box wired to an LLM API — that clears the bar
+    for zero JDs anymore because ten thousand bootcamp grads already built the same one. A panel skims a resume in
+    under 20 seconds; you need <b>two projects that together prove three different things</b>, not one project that
+    proves the same thing twice:</p>
+    <div class="why-grid">
+      <div class="why-card"><b>1. Real RAG, not toy RAG.</b> Grounded retrieval over a messy, real domain (your
+      actual DevOps/platform background), with a measurable evaluation harness — not "upload a PDF and ask it
+      questions."</div>
+      <div class="why-card"><b>2. Frontend engineering that's actually hard.</b> A node-graph canvas, real-time
+      token streaming, virtualization, undo/redo, optimistic state — the stuff that separates "can style a page"
+      from "can architect UI state," which is what senior/staff UI panels actually probe for.</div>
+      <div class="why-card"><b>3. Agentic systems literacy.</b> Tool-calling, multi-step planning, human-in-the-loop
+      approval gates — the exact vocabulary every 2026 JD has started requiring, even for "just frontend" roles,
+      because products themselves are becoming agentic.</div>
+    </div>
+  </section>
+
+  <!-- ===================== PROJECT 1 ===================== -->
+  <section class="project p1" id="project1">
+    <div class="eyebrow">Project 1 · Domain-Grounded RAG + Agent</div>
+    <h2>DevOps Copilot — "Ask Your Infrastructure"</h2>
+    <p class="tagline">A chat-first UI that answers real questions about a live system — deployments, configs,
+    incident history, service ownership — by retrieving grounded facts from your docs/configs/logs (RAG), then
+    optionally taking safe, approval-gated actions (agent) like "restart this service" or "show me pod status."
+    This is the project that turns your <i>actual</i> Kubernetes/Helm/microservices background into your biggest
+    AI-era differentiator instead of leaving it on the shelf.</p>
+
+    <div class="badge-row">
+      <span class="badge hot">RAG</span>
+      <span class="badge hot">Tool-calling agent</span>
+      <span class="badge hot">Streaming UI</span>
+      <span class="badge hot">Citations / grounding</span>
+      <span class="badge">Vector DB</span>
+      <span class="badge">Hybrid search</span>
+      <span class="badge">Eval harness</span>
+      <span class="badge">Human-in-the-loop</span>
+    </div>
+
+    <h3 class="section-h">Architecture</h3>
+    <div class="mermaid">
+flowchart LR
+  U[User in chat UI] -->|question| FE[Next.js Chat UI]
+  FE -->|SSE stream| API[API layer: intent router]
+  API --> RET[Retriever: hybrid BM25 + vector]
+  RET --> VDB[(Vector DB: pgvector/Qdrant)]
+  RET --> DOCS[(Ingested docs/configs/README/runbooks)]
+  API --> AGENT[Tool-calling agent loop]
+  AGENT -->|read-only tool| TOOLS[Mock k8s/CI status tools]
+  AGENT -->|needs approval| GATE{Human approval gate}
+  GATE -->|approved| TOOLS
+  API --> LLM[LLM: answer + citations]
+  LLM -->|token stream| FE
+  FE --> CIT[Inline citation cards linking to source doc/line]
+  API --> EVAL[Eval harness: golden Q and A set]
+  EVAL --> DASH[Eval dashboard: hit-rate, faithfulness score]
+    </div>
+
+    <h3 class="section-h">Tech Stack</h3>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <h4>Frontend (your core, go deep here)</h4>
+        <ul>
+          <li>Next.js 15 (App Router) + TypeScript</li>
+          <li>Streaming chat via SSE, token-by-token render</li>
+          <li>TanStack Query for server state, Zustand for UI state</li>
+          <li>Tailwind + shadcn/ui for a clean design system</li>
+          <li>Markdown/code-block streaming renderer with syntax highlight</li>
+          <li>Inline citation chips that deep-link to source doc/line</li>
+          <li>Accessibility pass (ARIA live regions for streaming text)</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Backend / AI</h4>
+        <ul>
+          <li>Node/FastAPI API layer (pick one, doesn't matter which)</li>
+          <li>Embeddings: OpenAI <code>text-embedding-3-small</code> or open-source <code>bge-small</code></li>
+          <li>Vector DB: pgvector (shows SQL chops) or Qdrant</li>
+          <li>Hybrid retrieval: BM25 keyword + vector, reciprocal rank fusion</li>
+          <li>Tool-calling agent loop (function calling, no heavy framework required)</li>
+          <li>Approval-gate state machine for "write" actions</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Infra (flex your real strength here)</h4>
+        <ul>
+          <li>Docker Compose for local dev (Postgres + pgvector + API + web)</li>
+          <li>GitHub Actions CI (lint, typecheck, eval-harness run on PR)</li>
+          <li>Optional: Helm chart + k8s manifest to deploy it — huge flex given your background</li>
+          <li>Basic observability: request/trace log table, token + cost counter</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Evaluation (the part 90% of candidates skip)</h4>
+        <ul>
+          <li>20-40 "golden" Q&A pairs against your ingested corpus</li>
+          <li>Automated retrieval hit-rate scoring</li>
+          <li>LLM-as-judge faithfulness/answer-quality scoring</li>
+          <li>Small dashboard page showing the scores over time/commits</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="section-h">The hard problems this proves you can solve</h3>
+    <div class="hardproblems">
+      <div class="hp"><span class="n">01</span> Rendering a streaming, partially-formed markdown/code response
+      without layout jank — a real frontend problem, not an AI problem.</div>
+      <div class="hp"><span class="n">02</span> Grounding answers in citations that are clickable and verifiable,
+      not just prose — trust UX for AI products is a 2026-hot design problem.</div>
+      <div class="hp"><span class="n">03</span> Designing an approval-gate UI for agentic "write" actions — safety
+      UX, not just chat UX.</div>
+      <div class="hp"><span class="n">04</span> Building and defending an evaluation number ("87% retrieval hit
+      rate on 30 golden queries") instead of vibes-based "it works on my machine."</div>
+    </div>
+
+    <div class="resume-box">
+      <h4>Ready-to-paste resume bullets</h4>
+      <ul>
+        <li>Built a full-stack RAG copilot (Next.js/TypeScript, pgvector, hybrid BM25+vector retrieval) answering
+        grounded questions over infrastructure docs/configs with streaming, cited responses.</li>
+        <li>Implemented a tool-calling agent with human-in-the-loop approval gating for state-changing actions,
+        demonstrating safe agentic UX design.</li>
+        <li>Designed and ran a retrieval/answer-quality evaluation harness (golden query set + LLM-as-judge
+        scoring), driving retrieval hit-rate from baseline to 85%+.</li>
+        <li>Shipped the project containerized (Docker Compose, GitHub Actions CI) with an optional Kubernetes/Helm
+        deployment path.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== PROJECT 2 ===================== -->
+  <section class="project p2" id="project2">
+    <div class="eyebrow">Project 2 · Frontend-Engineering Flex</div>
+    <h2>Agent Orchestration Studio — a Visual Canvas for Multi-Agent Pipelines</h2>
+    <p class="tagline">A drag-and-drop, node-graph builder (think "Figma meets LangGraph Studio") where a user
+    visually wires together retrieval nodes, tool-call nodes, and LLM nodes into a pipeline, then watches it
+    execute live with per-node streaming status, token counts, and error states. This project exists purely to
+    prove you can architect <b>hard, stateful, real-time UI</b> — the single biggest gap that separates
+    "frontend developer" from "senior UI engineer" on a resume.</p>
+
+    <div class="badge-row">
+      <span class="badge hot">Node-graph canvas</span>
+      <span class="badge hot">Real-time streaming state</span>
+      <span class="badge hot">Multi-agent orchestration</span>
+      <span class="badge">Virtualization</span>
+      <span class="badge">Undo/redo</span>
+      <span class="badge">Complex state machines</span>
+      <span class="badge">WebSockets</span>
+    </div>
+
+    <h3 class="section-h">Architecture</h3>
+    <div class="mermaid">
+flowchart LR
+  DEV[Developer builds pipeline] -->|drag nodes| CANVAS[React Flow canvas UI]
+  CANVAS -->|serialize graph JSON| STORE[(Pipeline definition store)]
+  RUN[Run button] --> WS[WebSocket connection]
+  WS --> ORCH[Orchestrator: executes graph node by node]
+  ORCH --> N1[RAG node: retrieve]
+  ORCH --> N2[Agent node: tool-call]
+  ORCH --> N3[LLM node: generate]
+  N1 --> WS
+  N2 --> WS
+  N3 --> WS
+  WS -->|live status per node| CANVAS
+  CANVAS --> LOGS[Streaming execution log panel]
+  CANVAS --> METRICS[Token/cost/latency per node]
+    </div>
+
+    <h3 class="section-h">Tech Stack</h3>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <h4>Frontend (this IS the project)</h4>
+        <ul>
+          <li>React 19 + TypeScript, React Flow (or Xyflow) for the node-graph canvas</li>
+          <li>WebSocket client with reconnect/backoff, live per-node status updates</li>
+          <li>Zustand/Redux for the graph state machine (undo/redo via command pattern)</li>
+          <li>TanStack Virtual for the execution log panel (thousands of streamed lines, no jank)</li>
+          <li>Framer Motion for node state transitions (idle → running → done/error)</li>
+          <li>Keyboard shortcuts, multi-select, copy/paste nodes — real editor UX</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Backend / Orchestration</h4>
+        <ul>
+          <li>Lightweight custom orchestrator (a DAG executor) — you don't need LangGraph, building your own
+          proves deeper understanding</li>
+          <li>WebSocket server pushing per-node execution events</li>
+          <li>Each node type (retriever/tool/LLM) is a pluggable executor function</li>
+          <li>Persist pipeline JSON + run history to Postgres</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Quality / Engineering rigor</h4>
+        <ul>
+          <li>Vitest + Testing Library for component/state logic</li>
+          <li>Playwright E2E test: build a pipeline, run it, assert final node output</li>
+          <li>Storybook for the node components (shows design-system thinking)</li>
+          <li>Error boundaries + node-level error states, not a global crash</li>
+        </ul>
+      </div>
+      <div class="stack-card">
+        <h4>Optional stretch (bonus keywords)</h4>
+        <ul>
+          <li>Publish the node components as framework-agnostic Web Components (Lit) — direct callback to your
+          Angular/Shidoka component-library background</li>
+          <li>Add a "replay" mode that re-runs a past execution from stored events</li>
+          <li>Cost/latency budget warnings surfaced directly on nodes</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="section-h">The hard problems this proves you can solve</h3>
+    <div class="hardproblems">
+      <div class="hp"><span class="n">01</span> Modeling a graph as serializable state that supports undo/redo,
+      multi-select, and drag — genuinely hard client state architecture, not CRUD forms.</div>
+      <div class="hp"><span class="n">02</span> Keeping a canvas UI smooth while dozens of WebSocket events per
+      second update individual node visuals — real-time rendering performance.</div>
+      <div class="hp"><span class="n">03</span> Virtualizing a live-streaming log of thousands of lines without
+      dropping frames — the same class of problem as building a terminal/IDE UI.</div>
+      <div class="hp"><span class="n">04</span> Designing failure-state UX for a multi-step async pipeline (which
+      node failed, why, can it be retried in place) — production-grade error UX thinking.</div>
+    </div>
+
+    <div class="resume-box">
+      <h4>Ready-to-paste resume bullets</h4>
+      <ul>
+        <li>Architected a visual multi-agent pipeline builder (React, TypeScript, React Flow) with a custom
+        WebSocket-driven execution engine streaming live per-node status to thousands of DOM updates without
+        jank.</li>
+        <li>Built a client-side graph state machine supporting undo/redo, multi-select, and JSON
+        serialization/persistence of arbitrary agent pipelines.</li>
+        <li>Implemented a virtualized real-time log viewer (TanStack Virtual) handling high-frequency streamed
+        execution events at 60fps.</li>
+        <li>Covered the app with Vitest unit tests and Playwright E2E flows validating pipeline build-and-run
+        correctness end to end.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="matrix" class="callout">
+    <h2>Resume keyword coverage — what each project actually proves</h2>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr><th>Skill / Keyword</th><th>Project 1 — DevOps Copilot</th><th>Project 2 — Agent Studio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>RAG / Vector search</td><td class="yes">Core</td><td>Consumed as one node type</td></tr>
+          <tr><td>Tool-calling / agents</td><td class="yes">Core</td><td class="yes">Core (orchestration)</td></tr>
+          <tr><td>Streaming UI (SSE/WebSocket)</td><td class="yes">Yes</td><td class="yes">Core</td></tr>
+          <tr><td>Complex client state architecture</td><td>Moderate</td><td class="yes">Core</td></tr>
+          <tr><td>Real-time / performance-critical rendering</td><td>Moderate</td><td class="yes">Core</td></tr>
+          <tr><td>Evaluation / metrics thinking</td><td class="yes">Core</td><td>Latency/cost metrics only</td></tr>
+          <tr><td>Testing discipline (unit + E2E)</td><td>Yes</td><td class="yes">Core</td></tr>
+          <tr><td>Infra/DevOps flex (Docker/K8s/CI)</td><td class="yes">Core (your strength)</td><td>Optional</td></tr>
+          <tr><td>Design-system / component-library thinking</td><td>Some</td><td class="yes">Core (Storybook, Web Components)</td></tr>
+          <tr><td>Accessibility</td><td>Yes (live regions)</td><td>Yes (keyboard nav, ARIA on canvas)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px; color:var(--muted)">Together the two projects cover every recurring phrase you'll
+    see across 2026 "Frontend Engineer, AI-forward product" job descriptions, without either project trying to be
+    everything at once — that focus is itself a signal of engineering maturity.</p>
+  </section>
+
+  <section id="sequence" class="callout">
+    <h2>Suggested build sequence</h2>
+    <div class="timeline">
+      <div class="tl-step"><div class="wk">Week 1</div><div class="desc">Ingestion pipeline + pgvector + basic retrieval (Project 1 backend)</div></div>
+      <div class="tl-step"><div class="wk">Week 2</div><div class="desc">Streaming chat UI + citations (Project 1 frontend)</div></div>
+      <div class="tl-step"><div class="wk">Week 3</div><div class="desc">Tool-calling agent + approval gate + eval harness (Project 1 finish)</div></div>
+      <div class="tl-step"><div class="wk">Week 4</div><div class="desc">React Flow canvas + graph state machine (Project 2 core)</div></div>
+      <div class="tl-step"><div class="wk">Week 5</div><div class="desc">WebSocket orchestrator + live node status (Project 2 core)</div></div>
+      <div class="tl-step"><div class="wk">Week 6</div><div class="desc">Virtualized logs + tests + polish + record demo videos for both</div></div>
+    </div>
+  </section>
+
+  <div class="final-note">
+    <h2>One rule that matters more than the tech stack</h2>
+    <p>A panel shortlists on <b>evidence of judgment</b>, not a keyword count. For each project, ship a 90-second
+    demo video and a README with: the problem, why you made each non-obvious tradeoff (why pgvector over Pinecone,
+    why a custom orchestrator over LangGraph), and one number that proves it works (retrieval hit-rate, render
+    fps, event throughput). That's what actually gets you shortlisted over someone with a longer buzzword list.</p>
+  </div>
+
+</div>
+
+<footer>Built for a frontend engineer going full-stack + AI — pick one project, ship it end to end, then the second.</footer>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+</script>
+</body>
+</html>

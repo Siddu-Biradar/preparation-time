@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 6: Real-Time Updates & YouTube Live Chat</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 6</h1>
+  <p class="subtitle">Real-Time Updates (WebSockets/SSE) & YouTube-Style Live Stream Chat</p>
+  <div class="pill-row">
+    <span class="pill">WebSocket vs SSE vs Polling</span>
+    <span class="pill">Reconnect + Backoff</span>
+    <span class="pill">Auto-scroll UX</span>
+    <span class="pill">DOM Node Capping</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 6</strong>
+  <ol>
+    <li><a href="#realtime-updates">Real-Time Updates</a></li>
+    <li><a href="#youtube-live-chat">YouTube-Style Live Stream Chat</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="realtime-updates">1. Real-Time Updates</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Trading/fintech platforms, Uber (live tracking), Swiggy/Zomato (live order status), Slack-style apps</p>
+
+<h3>Problem Statement</h3>
+<p>Design a UI that receives live server-pushed data (stock ticker, live order status, live tracking) and updates efficiently — including handling connection drops, reconnects, and choosing the right transport.</p>
+
+<h3>Transport Options — Know the Tradeoffs</h3>
+<table>
+  <tr><th>Transport</th><th>Direction</th><th>Best for</th><th>Watch out for</th></tr>
+  <tr><td>WebSocket</td><td>Full-duplex (both ways)</td><td>Chat, collaborative editing, trading — needs client→server too</td><td>More complex infra (sticky sessions/load balancing), needs manual reconnect logic</td></tr>
+  <tr><td>Server-Sent Events (SSE)</td><td>Server → client only</td><td>Live feeds, notifications, progress updates — simpler than WS</td><td>No client→server channel; browser connection limits per domain</td></tr>
+  <tr><td>Long/Short Polling</td><td>Client asks repeatedly</td><td>Fallback when WS/SSE is blocked by a proxy/firewall</td><td>Higher latency, more server load, more redundant requests</td></tr>
+</table>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Reconnect with exponential backoff:</strong> on disconnect, retry after 1s, 2s, 4s, 8s... (capped) instead of hammering the server every 100ms — prevents a "thundering herd" when many clients reconnect after an outage.</li>
+  <li><strong>Fallback strategy:</strong> if WebSocket/SSE is unavailable (corporate proxy blocks it), gracefully degrade to polling rather than showing a broken UI.</li>
+  <li><strong>Idempotent/ordered updates:</strong> if the client reconnects after missing some messages, it needs either a sequence number to detect gaps and request a resync, or simply re-fetch full state on reconnect.</li>
+  <li><strong>Minimal re-render on each push:</strong> a targeted DOM update (or a fine-grained store update) per incoming delta, not a full list re-render, keeps UI responsive under high message rates.</li>
+  <li><strong>Visual feedback for freshness:</strong> a connection-status indicator (connected/reconnecting/offline) so the user isn't silently looking at stale data.</li>
+</ul>
+
+<h3>Hands-On — Live Ticker with Reconnect + Backoff, Polling Fallback</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click "Simulate connection drop" to watch reconnect/backoff logic run</div>
+  <iframe src="demos/realtime-updates.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Real WebSocket connection with reconnect + exponential backoff
+function connect() {
+  const ws = new WebSocket('wss://example.com/live');
+
+  ws.onopen = () =&gt; { setStatus('connected'); attempt = 0; };
+  ws.onmessage = (event) =&gt; applyDelta(JSON.parse(event.data));
+  ws.onclose = () =&gt; {
+    setStatus('reconnecting');
+    const backoff = Math.min(1000 * 2 ** attempt++, 8000);
+    setTimeout(connect, backoff); // exponential backoff, capped at 8s
+  };
+  ws.onerror = () =&gt; ws.close(); // triggers onclose -&gt; reconnect flow
+}
+
+let attempt = 0;
+connect();
+
+// Applying a delta WITHOUT re-rendering the whole list:
+function applyDelta(update) {
+  const row = document.getElementById(`row-${update.symbol}`);
+  row.querySelector('.price').textContent = `$${update.price.toFixed(2)}`;
+  row.classList.add('flash');
+  setTimeout(() =&gt; row.classList.remove('flash'), 600);
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you avoid overwhelming the UI if 100 updates arrive per second?</strong> Batch/throttle incoming messages (e.g. buffer for 100ms, apply as one batched DOM update) rather than triggering a render per message.</li>
+  <li><strong>How do you resync state after being disconnected for a while?</strong> On reconnect, fetch a fresh full snapshot via REST rather than trying to replay every missed delta, unless the server explicitly supports gap-filling via sequence numbers.</li>
+  <li><strong>WebSocket vs SSE — how do you decide?</strong> If the client never needs to send data back over the same channel, SSE is simpler (auto-reconnect built into <code>EventSource</code>, plain HTTP, easier to proxy) — reach for WebSocket only when you need bidirectional communication.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="youtube-live-chat">2. YouTube-Style Live Stream Chat</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: YouTube/Google, Twitch, Meta — high-throughput real-time UI problem</p>
+
+<h3>Problem Statement</h3>
+<p>Build a live chat panel receiving a high-frequency stream of messages: it must auto-scroll to the newest message, but NOT yank the scroll position if the user is reading older messages — and must not let the DOM grow unbounded over a multi-hour stream.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Conditional auto-scroll:</strong> track whether the user is "near the bottom" before each new message arrives; only auto-scroll if they were already there. If they scrolled up to read history, respect that and show a "New messages ↓" button instead of forcing scroll.</li>
+  <li><strong>Bounded DOM size:</strong> a live stream can produce thousands of messages per hour — evict oldest messages from the DOM once a cap is reached (e.g. keep the last 60-100 rendered), rather than letting the DOM grow forever (memory leak + scroll-jank risk).</li>
+  <li><strong>Message batching under high frequency:</strong> if messages arrive faster than the UI can comfortably render (e.g. &gt;20/sec), batch multiple into a single DOM update per animation frame rather than one reflow per message.</li>
+  <li><strong>Distinct message types:</strong> normal chat vs highlighted "Super Chat"/pinned messages need different render treatment but share the same append pipeline.</li>
+  <li><strong>Rate limiting outgoing messages:</strong> the user's own "send" action should be throttled/debounced client-side to prevent spam, in addition to server-side rate limiting.</li>
+</ul>
+
+<h3>Hands-On — Auto-Scrolling Live Chat with Pause-on-Read</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — scroll up while messages stream in to see the "jump to latest" button appear</div>
+  <iframe src="demos/youtube-live-chat.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>let autoScroll = true;
+
+function isNearBottom(el) {
+  return el.scrollHeight - el.scrollTop - el.clientHeight &lt; 40;
+}
+
+// The user's manual scroll is the source of truth for whether we should auto-scroll
+messagesEl.addEventListener('scroll', () =&gt; {
+  autoScroll = isNearBottom(messagesEl);
+  jumpBtn.classList.toggle('show', !autoScroll);
+});
+
+function appendMessage(msg) {
+  const el = renderMessageNode(msg);
+  messagesEl.appendChild(el);
+
+  // Evict oldest nodes once the cap is hit — bounded memory usage for long streams
+  while (messagesEl.children.length &gt; 60) {
+    messagesEl.removeChild(messagesEl.firstChild);
+  }
+
+  if (autoScroll) {
+    messagesEl.scrollTop = messagesEl.scrollHeight; // only scroll if user was already at the bottom
+  }
+}
+
+function jumpToLatest() {
+  autoScroll = true;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  jumpBtn.classList.remove('show');
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you handle 50+ messages arriving in the same second (viral stream moment)?</strong> Buffer incoming messages for a short window (e.g. 100-200ms) and flush them as one batched DOM append per <code>requestAnimationFrame</code>, instead of one reflow per message.</li>
+  <li><strong>Why cap DOM nodes instead of using CSS <code>overflow</code> alone?</strong> CSS overflow only hides visually — the nodes still exist in the DOM, consuming memory and slowing down every subsequent layout/paint; eviction is a real memory-management concern for multi-hour streams.</li>
+  <li><strong>How would virtualization (windowing) help here further?</strong> Instead of removing old nodes entirely, a virtualized list only keeps DOM nodes for what's in/near the viewport and recycles them — the natural next step if you need to support scrolling back through full chat history, not just recent messages.</li>
+  <li><strong>How do you prevent spam/flooding from a single user?</strong> Client-side throttle on the send button (e.g. max 1 message per 2s) plus server-side rate limiting per user/connection — client-side alone is not a security control.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase5-pagination-part1-part2.html">← Phase 5: Pagination Part 1 & 2</a>
+  <a href="lld-phase7-autocomplete-search-design-patterns.html">Phase 7: Autocomplete/Search & Bonus Topics →</a>
+</div>
+
+</main>
+</body>
+</html>

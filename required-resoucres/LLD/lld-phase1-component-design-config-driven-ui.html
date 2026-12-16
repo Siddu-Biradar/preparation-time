@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 1: Component Design & Config-Driven UI</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 1</h1>
+  <p class="subtitle">Component Design & Config-Driven UI (Series: Low-Level Design for Frontend Interviews)</p>
+  <div class="pill-row">
+    <span class="pill">Composition vs Inheritance</span>
+    <span class="pill">Smart/Dumb Components</span>
+    <span class="pill">Compound Components</span>
+    <span class="pill">Schema-Driven Rendering</span>
+    <span class="pill">Renderer Registry Pattern</span>
+  </div>
+</div>
+
+<div class="callout">
+<strong>🎯 What "LLD" means for frontend interviews:</strong> Unlike backend LLD (class diagrams, DB schema), Frontend LLD asks: "design the component breakdown, state ownership, data flow, and extensibility of one feature/screen." You're expected to whiteboard a component tree, define props/state contracts, and justify tradeoffs — then often implement a slice of it. This series covers the concepts asked at Uber, Atlassian, Flipkart, Swiggy, Razorpay-style frontend LLD rounds.
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 1</strong>
+  <ol>
+    <li><a href="#component-design">Component Design</a></li>
+    <li><a href="#config-driven-ui">Config-Driven UI</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="component-design">1. Component Design</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Google, Amazon, Atlassian, Flipkart, Razorpay, Uber, Swiggy — almost every frontend LLD round starts here</p>
+
+<h3>Problem Statement</h3>
+<p>Given a feature (e.g. a product card, a settings page, a modal system), design the component breakdown: what components exist, what state each owns, what props/events cross the boundary, and how it stays extensible without becoming a "god component."</p>
+
+<h3>Core Concepts You Must Be Able to Explain</h3>
+<ul>
+  <li><strong>Composition over configuration:</strong> instead of one component with 15 boolean props (<code>showHeader, showFooter, isDangerVariant, hasIcon...</code>), build a shell component that accepts children/slots. New use-cases = new content, not new props.</li>
+  <li><strong>Smart (container) vs Dumb (presentational) components:</strong> containers own data-fetching/state/business logic; presentational components are pure — same props in, same UI out, no side effects. This split makes UI components trivially testable and reusable.</li>
+  <li><strong>Single Responsibility per component:</strong> if a component both fetches data AND renders 3 different layouts AND manages a modal's open state, it needs to be split.</li>
+  <li><strong>Compound components:</strong> a group of components that share implicit state (e.g. <code>&lt;Tabs&gt;&lt;Tab/&gt;&lt;Tab/&gt;&lt;/Tabs&gt;</code>) via context/shared parent, so the consumer controls composition/order while the parent coordinates behavior.</li>
+  <li><strong>Prop drilling & its fixes:</strong> passing a prop through 5 layers of components that don't use it — solved via composition (pass the already-rendered child down) or a shared store/context, not by blindly drilling.</li>
+  <li><strong>Controlled vs uncontrolled components:</strong> does the component own its state internally (uncontrolled) or does the parent own it and pass value+onChange (controlled)? Most reusable design-system components should support both.</li>
+  <li><strong>Slot / children-based extension points:</strong> header/body/footer slots so the shell component never needs to know about content-specific markup.</li>
+</ul>
+
+<h3>Hands-On — Composition Demo (Card Shell + Variant Buttons)</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — same Card component, completely different content, zero new code</div>
+  <iframe src="demos/component-design-composition.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>&lt;!-- Compound "Card" via slots — the shell has ZERO knowledge of content --&gt;
+&lt;ui-card&gt;
+  &lt;div slot="header"&gt;🚀 Deploy to Production&lt;/div&gt;
+  &lt;div slot="body"&gt;This will deploy commit a1b2c3d to prod.&lt;/div&gt;
+  &lt;div slot="footer"&gt;&lt;button&gt;Confirm Deploy&lt;/button&gt;&lt;/div&gt;
+&lt;/ui-card&gt;
+
+&lt;script&gt;
+class UiCard extends HTMLElement {
+  connectedCallback() {
+    // A real design system would attach shadow DOM + a &lt;slot&gt; element here.
+    // Kept as light-DOM regions in this demo for readability.
+  }
+}
+customElements.define('ui-card', UiCard);
+&lt;/script&gt;
+
+/* Same idea in React: */
+function Card({ children }) { return &lt;div className="card"&gt;{children}&lt;/div&gt;; }
+Card.Header = ({ children }) => &lt;div className="card-header"&gt;{children}&lt;/div&gt;;
+Card.Body   = ({ children }) => &lt;div className="card-body"&gt;{children}&lt;/div&gt;;
+Card.Footer = ({ children }) => &lt;div className="card-footer"&gt;{children}&lt;/div&gt;;
+
+// Usage — consumer fully controls composition & order:
+&lt;Card&gt;
+  &lt;Card.Header&gt;Deploy to Production&lt;/Card.Header&gt;
+  &lt;Card.Body&gt;This will deploy commit a1b2c3d to prod.&lt;/Card.Body&gt;
+  &lt;Card.Footer&gt;&lt;button&gt;Confirm Deploy&lt;/button&gt;&lt;/Card.Footer&gt;
+&lt;/Card&gt;</code></pre>
+</details>
+
+<h3>Component Design Checklist (use this to structure your whiteboard answer)</h3>
+<table>
+  <tr><th>Question to ask yourself</th><th>Why it matters</th></tr>
+  <tr><td>Who owns this piece of state — parent, child, or a shared store?</td><td>Determines re-render scope and data flow direction</td></tr>
+  <tr><td>Is this component reusable outside this one screen?</td><td>Decides if it belongs in a shared/design-system folder vs feature folder</td></tr>
+  <tr><td>What's the smallest prop/event contract that makes this useful elsewhere?</td><td>Over-specific props = low reuse; too generic = hard to use correctly</td></tr>
+  <tr><td>Does this need to be controlled, uncontrolled, or both?</td><td>Affects testability and integration with forms/validation</td></tr>
+  <tr><td>What are the loading / empty / error states?</td><td>Interviewers actively probe for these — most candidates only design the "happy path"</td></tr>
+</table>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you avoid a "god component"?</strong> Extract sub-components by responsibility (data-fetch vs layout vs individual list item), and push shared logic into hooks/services rather than the component body.</li>
+  <li><strong>How do you decide container vs presentational split at scale?</strong> A useful heuristic: presentational components should be able to be rendered from a Storybook story with zero backend/store — if it can't, it's still a container.</li>
+  <li><strong>When would you use render props / children-as-function instead of a plain slot?</strong> When the parent needs to hand the child some computed state (e.g. <code>&lt;List renderItem={(item) =&gt; ...}&gt;</code>) rather than just static markup.</li>
+  <li><strong>How would you version a shared design-system component without breaking consumers?</strong> Additive props with sane defaults, deprecation warnings before removal, codemods for breaking renames.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="config-driven-ui">2. Config-Driven UI</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: Flipkart, Swiggy, Razorpay, Atlassian (forms/plugins), Salesforce-style platforms — anywhere UI must change without a redeploy</p>
+
+<h3>Problem Statement</h3>
+<p>Design a system where the UI (a form, a dashboard, an onboarding flow) is generated from a JSON/schema payload — usually from a backend, CMS, or feature-flag service — instead of being hardcoded in markup. Changing the config changes the UI with no client redeploy.</p>
+
+<h3>Why Config-Driven UI Exists</h3>
+<ul>
+  <li><strong>Scale:</strong> hundreds of slightly different forms (KYC forms per country, per product) become one renderer + N config files instead of N components.</li>
+  <li><strong>Non-developer editability:</strong> product/ops teams can change copy, field order, validation rules via a CMS without engineering involvement.</li>
+  <li><strong>A/B testing & feature flags:</strong> ship a different UI config per experiment bucket without a new build.</li>
+  <li><strong>Server-driven UI (SDUI):</strong> mobile/web parity — backend sends one schema, both platforms render it consistently.</li>
+</ul>
+
+<h3>Core Design: The Renderer-Registry Pattern</h3>
+<ol>
+  <li><strong>Schema</strong> — a JSON array/tree describing fields: <code>{ name, type, label, required, validation, options }</code>.</li>
+  <li><strong>Renderer registry</strong> — a map from <code>type</code> string → component/render function (<code>text → &lt;TextInput&gt;</code>, <code>select → &lt;Select&gt;</code>). Adding a new field type = one registry entry, not touching the render engine.</li>
+  <li><strong>Generic validation engine</strong> — reads validation rules straight from the schema (required/min/max/pattern) instead of per-field hardcoded logic.</li>
+  <li><strong>Layout hints in schema</strong> — e.g. <code>full: true</code> for full-width fields, <code>order</code>, <code>section</code> — so layout is also data-driven.</li>
+</ol>
+
+<h3>Hands-On — Schema-Driven Form Renderer</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click "Swap schema" to see a totally different form render with zero code change</div>
+  <iframe src="demos/config-driven-form.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// 1. The config (would come from an API in real life)
+const schema = [
+  { name: 'fullName', label: 'Full Name', type: 'text', required: true, minLength: 3 },
+  { name: 'email', label: 'Email', type: 'email', required: true, pattern: '^[^@]+@[^@]+\\.[^@]+$' },
+  { name: 'role', label: 'Role', type: 'select', required: true, options: ['Frontend','Backend','DevOps'] },
+];
+
+// 2. Renderer registry — the ONLY place that grows when a new field type is added
+const renderers = {
+  text:   (f) => `&lt;input name="${f.name}" placeholder="${f.label}"&gt;`,
+  email:  (f) => `&lt;input type="email" name="${f.name}" placeholder="${f.label}"&gt;`,
+  select: (f) => `&lt;select name="${f.name}"&gt;${f.options.map(o => `&lt;option&gt;${o}&lt;/option&gt;`).join('')}&lt;/select&gt;`,
+};
+
+// 3. Generic validator — driven entirely by schema, not per-field if/else chains
+function validateField(f, value) {
+  if (f.required && !value.trim()) return `${f.label} is required`;
+  if (f.minLength && value.length &lt; f.minLength) return `${f.label} too short`;
+  if (f.pattern && !new RegExp(f.pattern).test(value)) return `${f.label} invalid format`;
+  return '';
+}
+
+// 4. Render engine: schema -> DOM (this function never changes when fields change)
+function render(schema, container) {
+  container.innerHTML = schema.map(f => `
+    &lt;label&gt;${f.label}${f.required ? ' *' : ''}&lt;/label&gt;
+    ${renderers[f.type](f)}
+  `).join('');
+}</code></pre>
+</details>
+
+<h3>Tradeoffs You Should Raise Proactively</h3>
+<table>
+  <tr><th>Benefit</th><th>Cost</th></tr>
+  <tr><td>No redeploy for UI changes</td><td>Harder to debug — bugs can be "in the config," not the code</td></tr>
+  <tr><td>Consistent rendering across platforms (SDUI)</td><td>Schema must stay a strict superset of what all renderers can express</td></tr>
+  <tr><td>Non-engineers can iterate fast</td><td>Type-safety is weaker (JSON) unless you add schema validation, e.g. JSON Schema/Zod on the config itself</td></tr>
+  <tr><td>One renderer scales to N configs</td><td>Complex conditional logic (field X only if field Y = "foo") needs a mini rules-engine in the schema</td></tr>
+</table>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you handle conditional fields (show field B only if field A = X)?</strong> Add a <code>visibleIf: { field: 'A', equals: 'X' }</code> clause to the schema and evaluate it in the render engine — keeps it declarative.</li>
+  <li><strong>How do you validate the config itself, not just user input?</strong> Run the schema through a JSON-Schema/Zod validator at load time and fail fast/log if malformed, rather than letting the renderer throw at runtime.</li>
+  <li><strong>How do you keep this type-safe in TypeScript?</strong> Discriminated unions on the <code>type</code> field so each renderer function is typed to its own field-shape.</li>
+  <li><strong>What happens if the backend sends an unknown field type?</strong> Renderer registry should have a <code>default</code>/fallback renderer (e.g. render nothing + log a warning) instead of crashing the whole form.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase13-accordion-series-recap.html">← Phase 13: Accordion & Series Recap (loop)</a>
+  <a href="lld-phase2-shimmer-ui-routing-protected-routes.html">Phase 2: Shimmer UI & Routing/Protected Routes →</a>
+</div>
+
+</main>
+</body>
+</html>

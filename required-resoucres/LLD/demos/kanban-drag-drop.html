@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Board — Drag & Drop</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .board { display: flex; gap: 12px; }
+  .column { flex: 1; background: #e9edf1; border-radius: 10px; padding: 10px; min-height: 260px; }
+  .column h3 { font-size: 12px; margin-bottom: 8px; color: #444; display: flex; justify-content: space-between; }
+  .column.dragover { background: #d6eaf8; }
+  .card { background: #fff; border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: grab; }
+  .card.dragging { opacity: 0.4; }
+  .placeholder { height: 34px; border: 2px dashed #4a90d9; border-radius: 8px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📋 Kanban Board — Drag &amp; Drop Between + Within Columns</h1>
+  <div class="board" id="board"></div>
+</div>
+
+<script>
+// ---- Data model: columns own an ORDERED array of card ids — order + column membership is all state ----
+const columns = {
+  todo: { title: 'To Do', cardIds: [1, 2] },
+  inprogress: { title: 'In Progress', cardIds: [3] },
+  done: { title: 'Done', cardIds: [4] },
+};
+const cards = {
+  1: { id: 1, text: 'Design nested comments schema' },
+  2: { id: 2, text: 'Build pagination cursor API' },
+  3: { id: 3, text: 'Implement config-driven form' },
+  4: { id: 4, text: 'Ship shimmer UI skeletons' },
+};
+
+let draggedCardId = null;
+
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = Object.entries(columns).map(([colId, col]) => `
+    <div class="column" data-col="${colId}" ondragover="onDragOver(event, '${colId}')" ondrop="onDrop(event, '${colId}')">
+      <h3>${col.title} <span>${col.cardIds.length}</span></h3>
+      ${col.cardIds.map(cardId => `
+        <div class="card ${cardId === draggedCardId ? 'dragging' : ''}" draggable="true"
+             ondragstart="onDragStart(event, ${cardId})" ondragend="onDragEnd()">
+          ${cards[cardId].text}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function onDragStart(e, cardId) {
+  draggedCardId = cardId;
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function onDragEnd() {
+  draggedCardId = null;
+  render();
+}
+
+function onDragOver(e, colId) {
+  e.preventDefault(); // required to allow a drop to fire at all
+  e.currentTarget.classList.add('dragover');
+}
+
+// ---- The core state mutation: remove card from its OLD column, push into the NEW column ----
+function onDrop(e, targetColId) {
+  e.preventDefault();
+  document.querySelectorAll('.column').forEach(c => c.classList.remove('dragover'));
+  if (draggedCardId == null) return;
+
+  // Remove from whichever column currently holds it
+  for (const col of Object.values(columns)) {
+    const idx = col.cardIds.indexOf(draggedCardId);
+    if (idx !== -1) col.cardIds.splice(idx, 1);
+  }
+  // Append to the end of the target column (a fuller implementation also computes drop INDEX for reordering)
+  columns[targetColId].cardIds.push(draggedCardId);
+
+  draggedCardId = null;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

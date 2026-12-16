@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 12: Theming/Design Tokens & Infinite Scroll</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 12</h1>
+  <p class="subtitle">Theming / Design Tokens System & Infinite Scroll (IntersectionObserver approach)</p>
+  <div class="pill-row">
+    <span class="pill">CSS Custom Properties</span>
+    <span class="pill">Dark Mode</span>
+    <span class="pill">IntersectionObserver</span>
+    <span class="pill">Sentinel Element</span>
+  </div>
+</div>
+
+<div class="callout">
+<strong>Note:</strong> Infinite Scroll was already built with a classic scroll-event + throttle approach in <a href="../JS/machine-coding-part1-ui-components.html#infinite-scroll">JS Phase 1</a>. Since you asked for it explicitly in this series too, it's included below using the more modern <strong>IntersectionObserver</strong> technique — worth knowing both, since interviewers sometimes explicitly ask "can you do this without listening to the scroll event?"
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 12</strong>
+  <ol>
+    <li><a href="#theming">Theming / Design Tokens System</a></li>
+    <li><a href="#infinite-scroll-io">Infinite Scroll (IntersectionObserver)</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="theming">1. Theming / Design Tokens System</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: any product with a design system — Atlassian, Shidoka-style systems (your own <code>@kyndryl-design-system</code> packages), Salesforce</p>
+
+<h3>Problem Statement</h3>
+<p>Design a theming system supporting light/dark mode and possibly multiple brand palettes, where individual components never hardcode colors — they reference design tokens that resolve differently per active theme.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Design tokens = named, indirection-layer values:</strong> <code>--color-primary</code> instead of <code>#4a90d9</code> directly in component CSS — the component doesn't know or care which theme is active, it just consumes the token.</li>
+  <li><strong>CSS Custom Properties (variables) as the runtime mechanism:</strong> tokens are defined at a scope (usually <code>:root</code> or <code>body</code>) and overridden by a theme class (<code>.dark</code>, <code>.brand-green</code>) — changing the class instantly re-resolves every token everywhere it's used, with zero JS re-render needed for the color change itself.</li>
+  <li><strong>Semantic tokens vs raw tokens:</strong> a mature design system has TWO layers — raw palette tokens (<code>--blue-500: #4a90d9</code>) and semantic tokens that reference them (<code>--color-primary: var(--blue-500)</code>) — components consume ONLY semantic tokens, so a rebrand just repoints the semantic layer.</li>
+  <li><strong>Persisting the user's theme preference:</strong> save the chosen theme to <code>localStorage</code> and apply it on load BEFORE first paint (usually via an inline script in <code>&lt;head&gt;</code>) to avoid a "flash of wrong theme."</li>
+  <li><strong>Respecting system preference:</strong> <code>prefers-color-scheme: dark</code> media query as the default, with an explicit user override taking precedence once set.</li>
+</ul>
+
+<h3>Hands-On — Theme Switching via CSS Custom Properties</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — toggle dark mode and brand color; nothing in the card's own CSS hardcodes a color</div>
+  <iframe src="demos/theming-design-tokens.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>:root {
+  /* Semantic tokens — components ONLY ever reference these, never raw hex values */
+  --color-bg: #f0f2f5;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-primary: #4a90d9;
+}
+
+body.dark {
+  /* Overriding the SAME token names re-themes the entire app with zero component changes */
+  --color-bg: #14151a;
+  --color-surface: #1f212b;
+  --color-text: #eaeaea;
+}
+
+.card {
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* This component has ZERO knowledge of whether dark mode is active */
+}
+
+&lt;script&gt;
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+
+// Apply saved/system theme BEFORE first paint (put this inline in &lt;head&gt;, not in a deferred script)
+const saved = localStorage.getItem('theme');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+if (saved === 'dark' || (!saved &amp;&amp; prefersDark)) document.body.classList.add('dark');
+&lt;/script&gt;</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you avoid a "flash of wrong theme" on page load?</strong> Apply the theme class via an inline, non-deferred, non-async script placed in <code>&lt;head&gt;</code> before any content paints — a script loaded later (e.g. at the end of <code>&lt;body&gt;</code> or in a bundle) will visibly flash the default theme first.</li>
+  <li><strong>How do you support runtime brand switching for a multi-tenant SaaS product?</strong> Same token mechanism — fetch the tenant's brand palette (a JSON of token→value pairs) and set them as inline custom properties on the root element at load time, rather than baking brand colors into the CSS build.</li>
+  <li><strong>Why CSS custom properties over a CSS-in-JS theme object?</strong> Native, zero-JS-cost theme switching (the browser handles re-resolution), works even for styles the JS runtime never touches (e.g. printed stylesheets, browser-native form controls) — CSS-in-JS themes require a re-render to apply.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="infinite-scroll-io">2. Infinite Scroll (IntersectionObserver Approach)</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Flipkart, Amazon, LinkedIn, Swiggy, Zomato, PhonePe</p>
+
+<h3>Problem Statement</h3>
+<p>Same problem as JS Phase 1's Infinite Scroll (load more items as the user approaches the bottom), solved with a different, more modern technique: <code>IntersectionObserver</code> watching a sentinel element instead of manually computing scroll position math on every scroll event.</p>
+
+<h3>Why IntersectionObserver Over a Scroll Listener</h3>
+<ul>
+  <li><strong>No manual math, no throttling needed:</strong> a scroll-listener approach must compute <code>scrollTop + clientHeight &gt;= scrollHeight - threshold</code> on every scroll event (needing throttle/debounce to avoid excessive calls); IntersectionObserver fires only when the watched element's visibility actually changes — inherently efficient, no manual throttling required.</li>
+  <li><strong>A sentinel element, not scroll math:</strong> place an invisible/small element at the bottom of the list; observe IT. When it scrolls into the viewport, that's the trigger — conceptually simpler and less error-prone than boundary arithmetic.</li>
+  <li><strong>rootMargin for early triggering:</strong> <code>{ rootMargin: '100px' }</code> fires the callback 100px before the sentinel is actually visible, so new content loads slightly ahead of the user reaching the true bottom — smoother perceived experience.</li>
+  <li><strong>Works with any scroll container, not just <code>window</code>:</strong> pass <code>root: containerEl</code> in the observer options to watch a scrollable div instead of the whole page — a scroll-listener approach needs to attach to the right element manually too, but IO makes this explicit and consistent.</li>
+</ul>
+
+<h3>Hands-On — Sentinel-Based Infinite Scroll</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — scroll to the bottom of the feed to trigger the next page load</div>
+  <iframe src="demos/infinite-scroll-intersection-observer.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>const observer = new IntersectionObserver((entries) =&gt; {
+  if (entries[0].isIntersecting &amp;&amp; !loading &amp;&amp; page &lt; MAX_PAGES) {
+    loadNextPage();
+  }
+}, { rootMargin: '100px' }); // start loading slightly BEFORE the sentinel is fully visible
+
+observer.observe(document.getElementById('sentinel'));
+
+async function loadNextPage() {
+  loading = true;
+  const items = await fetchPage(page);
+  appendToDOM(items);
+  page++;
+  loading = false;
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>Scroll-listener vs IntersectionObserver — which would you actually pick, and why?</strong> IntersectionObserver, for any modern browser target — it's purpose-built for exactly this "did an element enter the viewport" problem and avoids manual throttle/debounce bookkeeping entirely.</li>
+  <li><strong>How do you prevent firing multiple loads if the sentinel stays intersecting while a request is in flight?</strong> A <code>loading</code> guard flag checked at the top of the callback (shown above) — without it, a slow network response window can trigger duplicate page loads.</li>
+  <li><strong>How do you unobserve once there's no more data?</strong> Call <code>observer.unobserve(sentinel)</code> (or <code>disconnect()</code>) once the last page loads, to stop paying for intersection checks on an element that will never trigger anything useful again.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase11-offline-pwa-search-filters.html">← Phase 11: Offline-First/PWA &amp; Search Filters</a>
+  <a href="lld-phase13-accordion-series-recap.html">Phase 13: Accordion &amp; Series Recap →</a>
+</div>
+
+</main>
+</body>
+</html>

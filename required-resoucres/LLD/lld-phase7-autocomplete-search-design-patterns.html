@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 7: Autocomplete/Search & Bonus Topics</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+    .gap-note { border: 1px dashed #b3d4e8; border-radius: 10px; padding: 12px 16px; margin: 16px 0; background: #fbfbf7; font-size: 10.4pt; }
+    .gap-note a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 7</h1>
+  <p class="subtitle">Autocomplete & Search Bar + Bonus Topics (gap-filled based on the full course syllabus)</p>
+  <div class="pill-row">
+    <span class="pill">Debounced Search</span>
+    <span class="pill">Keyboard Navigation</span>
+    <span class="pill">Design Patterns</span>
+    <span class="pill">Error Boundaries</span>
+    <span class="pill">Virtualized Lists</span>
+  </div>
+</div>
+
+<div class="callout">
+<strong>📋 Gap analysis vs your screenshot's full LLD syllabus:</strong> Your 13-topic list is fully covered across Phases 1–7. Two items visible in the course's LLD section — <strong>Infinite Scroll</strong> and <strong>Accordion</strong> — were NOT in your original list; a scroll-event-based version of both already existed in <a href="../JS/machine-coding-part1-ui-components.html">JS/machine-coding-part1-ui-components.html</a>, and LLD-native versions were later added in <a href="lld-phase12-theming-infinite-scroll.html">Phase 12</a> (IntersectionObserver-based Infinite Scroll) and <a href="lld-phase13-accordion-series-recap.html">Phase 13</a> (Accordion) per your request. <strong>Debounce/Throttle</strong> (a prerequisite concept for Autocomplete below) remains covered only in the JS series. This phase adds 3 genuinely missing LLD concepts that show up constantly in frontend LLD interviews but weren't in your list or course screenshot: <strong>Design Patterns</strong>, <strong>Error Boundaries</strong>, and <strong>Virtualized/Windowed Lists</strong>. Phases 8–13 add further topics you explicitly requested: Toast/Notification System, Chat/Messaging UI, File Upload, Kanban Drag-and-Drop, Multi-Step Form Wizard, Micro-Frontend Architecture, Offline-First/PWA, Search Filters/Facets, and Theming/Design Tokens.
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 7</strong>
+  <ol>
+    <li><a href="#autocomplete-search">Autocomplete & Search Bar</a></li>
+    <li><a href="#design-patterns">Bonus: Frontend Design Patterns Cheatsheet</a></li>
+    <li><a href="#error-boundary">Bonus: Error Boundary Pattern</a></li>
+    <li><a href="#virtualized-list">Bonus: Virtualized / Windowed Lists</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="autocomplete-search">1. Autocomplete & Search Bar</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Google, Amazon, Flipkart, Uber, Razorpay — one of THE most common machine-coding questions</p>
+
+<h3>Problem Statement</h3>
+<p>Build a search input that shows matching suggestions as the user types, with debounced API calls, keyboard navigation (↑/↓/Enter), highlighting the matched substring, and race-condition-safe results (fast typing shouldn't show a stale, out-of-order response).</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Debounce the input:</strong> don't fire a request on every keystroke — wait ~300ms after the user stops typing (full debounce implementation already covered in <a href="../JS/machine-coding-part1-ui-components.html#debounce-throttle">JS Phase 1</a>).</li>
+  <li><strong>Race condition / stale response handling:</strong> if request for "re" resolves AFTER the request for "react" (out of order due to network variance), the UI must discard the stale "re" response. Fix: tag each request with a sequence number/AbortController and ignore any response that isn't the latest.</li>
+  <li><strong>Keyboard accessibility:</strong> ↓/↑ move a highlighted suggestion, Enter selects it, Escape closes the list — required for a11y compliance (ARIA <code>combobox</code>/<code>listbox</code> roles).</li>
+  <li><strong>Highlighting matched text:</strong> wrap the matched substring of each suggestion in <code>&lt;mark&gt;</code> so users see WHY a result matched.</li>
+  <li><strong>Client-side caching of recent queries:</strong> cache the last N query→results pairs so re-typing a previous prefix doesn't refire a network request.</li>
+</ul>
+
+<h3>Hands-On — Debounced Autocomplete with Keyboard Nav</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo (reused from JS series) — type to see debounced, highlighted, keyboard-navigable suggestions</div>
+  <iframe src="../JS/demos/autocomplete.html" loading="lazy"></iframe>
+</div>
+
+<h3>Race-Condition-Safe Fetch Pattern (the part most candidates miss)</h3>
+<pre><code>let latestRequestId = 0;
+
+async function search(query) {
+  const requestId = ++latestRequestId;      // tag this request
+  const results = await fetchSuggestions(query);
+  if (requestId !== latestRequestId) return; // a NEWER request already started — discard this stale response
+  renderSuggestions(results);
+}
+
+// Cleaner alternative: AbortController cancels the actual in-flight network request
+let controller;
+async function searchWithAbort(query) {
+  controller?.abort();
+  controller = new AbortController();
+  const results = await fetch(`/api/search?q=${query}`, { signal: controller.signal }).then(r =&gt; r.json());
+  renderSuggestions(results);
+}</code></pre>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you avoid the race condition without a sequence number?</strong> <code>AbortController</code> — actually cancel the previous in-flight request rather than just ignoring its eventual response.</li>
+  <li><strong>How do you make it accessible?</strong> <code>role="combobox"</code> on the input, <code>role="listbox"</code>/<code>option</code> on suggestions, <code>aria-activedescendant</code> tracking the highlighted option.</li>
+  <li><strong>How do you scale this to a huge suggestion list (thousands of results)?</strong> Combine with virtualization (see the Bonus section below) so only visible suggestion rows are in the DOM.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="design-patterns">2. Bonus: Frontend Design Patterns Cheatsheet</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked in almost every senior/staff frontend LLD round as "how would you architect X" follow-ups</p>
+
+<h3>Why This Is a Gap Worth Filling</h3>
+<p>None of your 13 topics explicitly name design patterns, but LLD interviewers constantly probe "why did you structure it that way?" — and the expected answer is usually one of these patterns by name.</p>
+
+<table>
+  <tr><th>Pattern</th><th>What it solves</th><th>Example use case</th></tr>
+  <tr><td>Compound Components</td><td>Group of components sharing implicit state via a common parent/context</td><td><code>&lt;Tabs&gt;&lt;Tab/&gt;&lt;/Tabs&gt;</code>, <code>&lt;Accordion&gt;</code> (see JS Phase 1)</td></tr>
+  <tr><td>Higher-Order Component (HOC)</td><td>Reusable cross-cutting behavior wrapped around a component</td><td><code>withAuth(Component)</code>, <code>withErrorBoundary(Component)</code></td></tr>
+  <tr><td>Render Props / Children-as-function</td><td>Parent computes state, child controls rendering</td><td><code>&lt;DataFetcher render={(data) =&gt; ...}&gt;</code></td></tr>
+  <tr><td>Observer / Pub-Sub</td><td>Decoupled one-to-many notification</td><td>State stores (Redux/NgRx), event buses, WebSocket message dispatch</td></tr>
+  <tr><td>Singleton</td><td>Exactly one shared instance app-wide</td><td>An Angular service with <code>providedIn: 'root'</code>, a single API client instance</td></tr>
+  <tr><td>Factory</td><td>Create the right object/component without the caller knowing the concrete type</td><td>The "renderer registry" in Config-Driven UI (Phase 1) — <code>type → renderer</code> lookup</td></tr>
+  <tr><td>Provider</td><td>Inject shared data/services down a tree without prop drilling</td><td>React Context Provider, Angular DI, theme providers</td></tr>
+  <tr><td>Adapter</td><td>Normalize a third-party/legacy API to your app's expected shape</td><td>Wrapping a vendor SDK so the rest of the app depends on your interface, not theirs</td></tr>
+</table>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>HOC vs Render Props vs Hooks — when do you pick which today?</strong> Modern React code mostly reaches for custom hooks now (simpler composition, no wrapper-component nesting/"wrapper hell"); HOCs/render props still show up in older codebases and are worth recognizing.</li>
+  <li><strong>How is the Observer pattern literally what your state store is?</strong> A store's <code>subscribe()</code> is the "attach observer," <code>dispatch()</code> notifying all listeners is the "notify observers" step — see the Pub/Sub store built in Phase 3.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="error-boundary">3. Bonus: Error Boundary Pattern</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: any company running a widget-based dashboard (Atlassian, Salesforce-style, internal admin tools)</p>
+
+<h3>Problem Statement</h3>
+<p>Design a dashboard made of independent widgets so that one widget crashing (bad data, a bug) doesn't take down the entire page — it should show a contained fallback UI and report the error, while sibling widgets keep working.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Isolate the blast radius:</strong> wrap each independently-failing unit (widget, route, third-party embed) in its own boundary so a crash is contained to that subtree.</li>
+  <li><strong>Fallback UI, not a blank screen:</strong> the boundary renders a clear "this part failed" message instead of leaving a blank hole or, worse, crashing the whole app.</li>
+  <li><strong>Report, don't just swallow:</strong> every caught error should be sent to a monitoring/error-tracking service (Sentry, etc.) — silently catching errors without logging hides real bugs.</li>
+  <li><strong>Boundaries don't catch everything:</strong> in React, error boundaries catch errors during render/lifecycle methods but NOT errors in event handlers, async code, or SSR — those need their own try/catch.</li>
+</ul>
+
+<h3>Hands-On — Isolated Widget Failure</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — crash Widget B and watch Widget A keep working</div>
+  <iframe src="demos/error-boundary.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// React equivalent (the canonical form of this pattern):
+class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    reportToMonitoring(error, info); // Sentry, DataDog, etc.
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
+&lt;ErrorBoundary fallback={&lt;WidgetErrorCard /&gt;}&gt;
+  &lt;RecommendationsWidget /&gt;
+&lt;/ErrorBoundary&gt;</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>What DOESN'T an error boundary catch?</strong> Errors in event handlers, async callbacks/promises, and errors during server-side rendering — those need explicit try/catch at the call site.</li>
+  <li><strong>How granular should boundaries be?</strong> One per independently-useful unit (widget, route) — too coarse (one boundary for the whole app) means ANY bug blanks the entire page; too fine adds boilerplate without benefit.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="virtualized-list">4. Bonus: Virtualized / Windowed Lists</h2>
+<span class="difficulty d-hard">HARD</span>
+<p class="companies">Asked at: LinkedIn, Facebook (originated react-window/react-virtualized), any product with huge lists/tables</p>
+
+<h3>Problem Statement</h3>
+<p>Render a list of 10,000+ items smoothly by only mounting DOM nodes for the items currently visible in the viewport (plus a small buffer), instead of rendering all 10,000 at once.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Only render what's visible:</strong> compute which item indices fall within the scroll viewport based on <code>scrollTop</code>, item height, and container height — render only those.</li>
+  <li><strong>Spacer elements maintain correct scrollbar size:</strong> a total-height spacer div (or top/bottom padding) makes the scrollbar behave as if all 10,000 items were rendered, even though only ~20 are in the DOM.</li>
+  <li><strong>Fixed vs variable row height:</strong> fixed height = simple math (<code>index = scrollTop / rowHeight</code>); variable height needs a position cache/measurement pass, which is significantly harder.</li>
+  <li><strong>Overscan buffer:</strong> render a few extra rows above/below the visible window so fast scrolling doesn't show blank gaps while new rows mount.</li>
+  <li><strong>Different from Infinite Scroll:</strong> infinite scroll loads MORE data as you approach the bottom (data grows over time); virtualization controls how much of ALREADY-loaded data is in the DOM at once (DOM size stays bounded) — the two techniques are often combined.</li>
+</ul>
+
+<h3>Hands-On — Windowed List (reused from JS series)</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — scroll through 10,000 rows; inspect the DOM to see only ~20 nodes exist at a time</div>
+  <iframe src="../JS/demos/virtual-scroll.html" loading="lazy"></iframe>
+</div>
+
+<pre><code>function getVisibleRange(scrollTop, containerHeight, rowHeight, totalRows, overscan = 3) {
+  const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
+  const end = Math.min(totalRows, Math.ceil((scrollTop + containerHeight) / rowHeight) + overscan);
+  return { start, end };
+}
+
+function renderWindow(scrollTop) {
+  const { start, end } = getVisibleRange(scrollTop, container.clientHeight, ROW_HEIGHT, items.length);
+  viewport.style.transform = `translateY(${start * ROW_HEIGHT}px)`; // position the visible slice correctly
+  viewport.innerHTML = items.slice(start, end).map(renderRow).join('');
+  spacer.style.height = `${items.length * ROW_HEIGHT}px`; // keeps scrollbar sized as if all items rendered
+}</code></pre>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How is this different from pagination?</strong> Pagination reduces how much data is FETCHED/loaded; virtualization reduces how much of already-loaded data is MOUNTED in the DOM at once — a virtualized list can still hold all 10,000 items in memory/JS state, just not in the DOM.</li>
+  <li><strong>How do you handle variable-height rows?</strong> Measure rendered row heights after mount and cache them in a position index (e.g. a prefix-sum array) so you can still binary-search "which rows are visible" — react-virtualized's <code>CellMeasurer</code> is a real-world example.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase6-real-time-updates-youtube-live-chat.html">← Phase 6: Real-Time Updates & YouTube Live Chat</a>
+  <a href="lld-phase8-toast-notification-chat-ui.html">Phase 8: Toast/Notification & Chat UI →</a>
+</div>
+
+</main>
+</body>
+</html>

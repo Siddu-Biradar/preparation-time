@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toast / Notification System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; color: #fff; }
+  .b-success { background: #27ae60; }
+  .b-error { background: #e74c3c; }
+  .b-info { background: #4a90d9; }
+  .b-dupe { background: #8e44ad; }
+
+  .toast-container { position: fixed; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 999; width: 280px; }
+  .toast { background: #fff; border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); font-size: 12.5px; display: flex; align-items: center; gap: 8px; border-left: 4px solid #4a90d9; animation: slideIn 0.25s ease; }
+  .toast.success { border-left-color: #27ae60; }
+  .toast.error { border-left-color: #e74c3c; }
+  .toast .count { background: #eee; border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 700; }
+  .toast .close { margin-left: auto; cursor: pointer; color: #999; font-weight: 700; }
+  .toast.leaving { animation: slideOut 0.2s ease forwards; }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { to { transform: translateX(30px); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔔 Toast / Notification Queue</h1>
+  <div class="btn-row">
+    <button class="b-success" onclick="toast('Saved successfully', 'success')">Success toast</button>
+    <button class="b-error" onclick="toast('Failed to save', 'error')">Error toast</button>
+    <button class="b-info" onclick="toast('New update available', 'info')">Info toast</button>
+    <button class="b-dupe" onclick="toast('Saved successfully', 'success')">Fire duplicate (dedupe test)</button>
+  </div>
+  <p style="text-align:center;font-size:11px;color:#777;">Max 4 visible at once (oldest auto-evicted). Identical messages stack a counter instead of showing twice.</p>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ---- Toast store: array of active toasts, each auto-dismissed after a timeout ----
+const MAX_VISIBLE = 4;
+const AUTO_DISMISS_MS = 3500;
+let toasts = []; // { id, message, type, count, timerId }
+let seq = 0;
+
+function toast(message, type = 'info') {
+  // Dedupe: if an identical message is already showing, bump its counter instead of stacking a new one
+  const existing = toasts.find(t => t.message === message && t.type === type);
+  if (existing) {
+    existing.count++;
+    resetTimer(existing);
+    render();
+    return;
+  }
+
+  const t = { id: ++seq, message, type, count: 1 };
+  toasts.push(t);
+
+  // Evict the oldest toast if we're over the visible cap — bounded UI, never an unbounded stack
+  if (toasts.length > MAX_VISIBLE) {
+    dismiss(toasts[0].id);
+  }
+
+  resetTimer(t);
+  render();
+}
+
+function resetTimer(t) {
+  clearTimeout(t.timerId);
+  t.timerId = setTimeout(() => dismiss(t.id), AUTO_DISMISS_MS);
+}
+
+function dismiss(id) {
+  const el = document.getElementById(`toast-${id}`);
+  if (el) {
+    el.classList.add('leaving');
+    setTimeout(() => {
+      toasts = toasts.filter(t => t.id !== id);
+      render();
+    }, 200); // wait for exit animation before removing from state
+  } else {
+    toasts = toasts.filter(t => t.id !== id);
+    render();
+  }
+}
+
+function render() {
+  const container = document.getElementById('toast-container');
+  container.innerHTML = toasts.map(t => `
+    <div class="toast ${t.type}" id="toast-${t.id}">
+      <span>${t.message}</span>
+      ${t.count > 1 ? `<span class="count">x${t.count}</span>` : ''}
+      <span class="close" onclick="dismiss(${t.id})">&times;</span>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

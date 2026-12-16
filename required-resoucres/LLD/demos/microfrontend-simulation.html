@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro-Frontend Architecture Simulation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 10px; color: #333; }
+  .host-shell { background: #22313f; border-radius: 10px; padding: 14px; }
+  .host-label { color: #9bb; font-size: 10px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  button { padding: 6px 12px; border: none; border-radius: 6px; background: #4a90d9; color: #fff; cursor: pointer; font-size: 11px; }
+  .remote-slot { background: #fff; border-radius: 8px; min-height: 120px; padding: 12px; }
+  .log { margin-top: 12px; padding: 10px; background: #1a1a2e; color: #00d9a3; font-family: monospace; font-size: 10.5px; border-radius: 8px; max-height: 120px; overflow-y: auto; }
+  .placeholder { color: #999; font-size: 12px; text-align: center; padding-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧩 Micro-Frontend: Host Loading Remote Modules at Runtime</h1>
+  <div class="host-shell">
+    <div class="host-label">Host Application Shell</div>
+    <div class="btn-row">
+      <button onclick="loadRemote('remoteA')">Load Remote A (JFrog widget v1.2.0)</button>
+      <button onclick="loadRemote('remoteB')">Load Remote B (Incidents widget v2.0.1)</button>
+      <button onclick="unmount()">Unmount</button>
+    </div>
+    <div class="remote-slot" id="remote-slot"><div class="placeholder">No remote mounted — host shell has NO build-time knowledge of remote content</div></div>
+  </div>
+  <div class="log" id="log">// remote loading log</div>
+</div>
+
+<script>
+// ---- Simulated "remote entry" bundles — in real Module Federation these are separately
+//      deployed remoteEntry.js files fetched over the network at RUNTIME, not bundled with the host ----
+const remoteRegistry = {
+  remoteA: {
+    version: '1.2.0',
+    name: 'JFrog Onboarding Widget',
+    mount(container) {
+      container.innerHTML = `<h4>📦 ${this.name}</h4><p style="font-size:12px;color:#666;">Independently deployed by the JFrog team, v${this.version}. Host never rebuilds when this ships a new version.</p>`;
+    },
+  },
+  remoteB: {
+    version: '2.0.1',
+    name: 'Incidents Dashboard Widget',
+    mount(container) {
+      container.innerHTML = `<h4>🚨 ${this.name}</h4><p style="font-size:12px;color:#666;">Independently deployed by the Incidents team, v${this.version}. Different framework version possible under the hood.</p>`;
+    },
+  },
+};
+
+function log(msg) {
+  const el = document.getElementById('log');
+  const line = document.createElement('div');
+  line.textContent = '> ' + msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---- Simulates: fetch the remote's manifest/entry -> dynamically load it -> call its mount() ----
+function loadRemote(remoteKey) {
+  const slot = document.getElementById('remote-slot');
+  slot.innerHTML = `<div class="placeholder">⏳ Fetching remoteEntry for "${remoteKey}"...</div>`;
+  log(`Host: fetching remote container "${remoteKey}" over the network (NOT in host's own bundle)`);
+
+  // Simulated network latency for loading the remote's JS bundle
+  setTimeout(() => {
+    const remote = remoteRegistry[remoteKey];
+    log(`Host: remote "${remoteKey}" loaded — mounting v${remote.version}`);
+    remote.mount(slot);
+  }, 700);
+}
+
+function unmount() {
+  document.getElementById('remote-slot').innerHTML = '<div class="placeholder">No remote mounted</div>';
+  log('Host: unmounted remote — host shell remains untouched and independently deployable');
+}
+</script>
+</body>
+</html>

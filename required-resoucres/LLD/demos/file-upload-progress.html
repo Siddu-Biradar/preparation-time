@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Upload with Progress</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .dropzone { border: 2px dashed #9bb; border-radius: 10px; padding: 24px; text-align: center; background: #fff; cursor: pointer; font-size: 13px; color: #555; margin-bottom: 14px; }
+  .dropzone.dragover { background: #eaf2f8; border-color: #4a90d9; }
+  .file-row { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .file-name { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; }
+  .bar-track { height: 6px; background: #eee; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #4a90d9; width: 0%; transition: width 0.2s linear; }
+  .file-row.error .bar-fill { background: #e74c3c; }
+  .file-row.done .bar-fill { background: #27ae60; }
+  .status { font-size: 10px; color: #888; margin-top: 4px; display: flex; justify-content: space-between; }
+  .status button { border: none; background: none; color: #4a90d9; cursor: pointer; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📤 Chunked Upload with Progress &amp; Retry</h1>
+  <div class="dropzone" id="dropzone">Click to simulate picking 2 files (one will randomly fail)</div>
+  <div id="files"></div>
+</div>
+
+<script>
+let seq = 0;
+
+// ---- Simulates uploading a file in CHUNKS (real resumable uploads split a file this way) ----
+function simulateUpload(file) {
+  const id = ++seq;
+  const totalChunks = 10;
+  let uploadedChunks = 0;
+  const willFail = Math.random() < 0.4; // simulate a flaky network sometimes
+
+  const state = { id, name: file.name, progress: 0, status: 'uploading' };
+  renderFile(state);
+
+  function uploadNextChunk() {
+    if (state.status === 'cancelled') return;
+
+    if (willFail && uploadedChunks === 6) {
+      state.status = 'error';
+      updateFile(state);
+      return;
+    }
+
+    uploadedChunks++;
+    state.progress = Math.round((uploadedChunks / totalChunks) * 100);
+    updateFile(state);
+
+    if (uploadedChunks < totalChunks) {
+      setTimeout(uploadNextChunk, 250);
+    } else {
+      state.status = 'done';
+      updateFile(state);
+    }
+  }
+
+  state.uploadedChunks = () => uploadedChunks;
+  state.retry = () => {
+    state.status = 'uploading';
+    updateFile(state);
+    // Resumable upload: retry CONTINUES from the last successful chunk, doesn't restart from 0
+    uploadNextChunk();
+  };
+  state.cancel = () => {
+    state.status = 'cancelled';
+    updateFile(state);
+  };
+
+  uploadNextChunk();
+  return state;
+}
+
+const files = {};
+
+function renderFile(state) {
+  files[state.id] = state;
+  const container = document.getElementById('files');
+  const row = document.createElement('div');
+  row.className = 'file-row';
+  row.id = `file-${state.id}`;
+  container.appendChild(row);
+  updateFile(state);
+}
+
+function updateFile(state) {
+  const row = document.getElementById(`file-${state.id}`);
+  row.className = `file-row ${state.status === 'error' ? 'error' : state.status === 'done' ? 'done' : ''}`;
+  row.innerHTML = `
+    <div class="file-name"><span>${state.name}</span><span>${state.progress}%</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${state.progress}%"></div></div>
+    <div class="status">
+      <span>${state.status === 'uploading' ? 'Uploading (chunked)...' : state.status === 'done' ? '✅ Upload complete' : state.status === 'error' ? '❌ Upload failed — resumes from last chunk' : 'Cancelled'}</span>
+      ${state.status === 'error' ? `<button onclick="files[${state.id}].retry()">Retry</button>` : ''}
+      ${state.status === 'uploading' ? `<button onclick="files[${state.id}].cancel()">Cancel</button>` : ''}
+    </div>
+  `;
+}
+
+document.getElementById('dropzone').addEventListener('click', () => {
+  simulateUpload({ name: `design-mockup-${seq + 1}.png` });
+  simulateUpload({ name: `spec-doc-${seq + 1}.pdf` });
+});
+
+document.getElementById('dropzone').addEventListener('dragover', (e) => {
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+});
+document.getElementById('dropzone').addEventListener('dragleave', (e) => {
+  e.currentTarget.classList.remove('dragover');
+});
+document.getElementById('dropzone').addEventListener('drop', (e) => {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  simulateUpload({ name: 'dropped-file.zip' });
+});
+</script>
+</body>
+</html>

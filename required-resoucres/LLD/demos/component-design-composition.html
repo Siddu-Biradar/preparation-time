@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Component Design — Composition Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 18px; color: #333; }
+  h3 { margin: 0 0 8px; color: #1a5276; font-size: 14px; }
+  .note { font-size: 12px; color: #666; margin-bottom: 14px; }
+
+  /* --- Compound "Card" built via composition (slots) --- */
+  ui-card {
+    display: block; background: #fff; border-radius: 12px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08); overflow: hidden;
+  }
+  ui-card [slot="header"] { padding: 14px 18px; font-weight: 700; border-bottom: 1px solid #eee; }
+  ui-card [slot="body"] { padding: 14px 18px; font-size: 13px; color: #444; }
+  ui-card [slot="footer"] { padding: 10px 18px; background: #fafafa; text-align: right; }
+  ui-card button { background: #4a90d9; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+
+  /* --- Same card, different content = pure composition, zero new component code --- */
+  .variant-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  .btn { padding: 8px 14px; border-radius: 6px; border: none; font-size: 12px; cursor: pointer; }
+  .btn.primary { background: #4a90d9; color: #fff; }
+  .btn.danger { background: #e74c3c; color: #fff; }
+  .btn.ghost { background: transparent; color: #4a90d9; border: 1px solid #4a90d9; }
+
+  .log { margin-top: 14px; padding: 10px; background: #1a1a2e; color: #00d9a3; font-family: monospace; font-size: 11px; border-radius: 8px; min-height: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧩 Composition over Configuration</h1>
+
+  <h3>1. Compound component (slots) — one &lt;ui-card&gt;, infinite content</h3>
+  <p class="note">The Card component has ZERO knowledge of what goes inside it. It only defines layout regions (header/body/footer). This is composition — the opposite of a Card that takes 15 boolean props to control every possible content variant.</p>
+
+  <ui-card>
+    <div slot="header">🚀 Deploy to Production</div>
+    <div slot="body">This will deploy commit <code>a1b2c3d</code> to the production cluster. Rollback window: 15 min.</div>
+    <div slot="footer"><button onclick="log('Deploy confirmed')">Confirm Deploy</button></div>
+  </ui-card>
+
+  <ui-card>
+    <div slot="header">👤 User Profile</div>
+    <div slot="body">Completely different content, same card shell, same component, no code changes.</div>
+    <div slot="footer"><button onclick="log('Profile saved')">Save</button></div>
+  </ui-card>
+
+  <h3>2. Same base Button, styled via variant — not via 10 separate components</h3>
+  <div class="variant-row">
+    <button class="btn primary" onclick="log('primary clicked')">Primary</button>
+    <button class="btn danger" onclick="log('danger clicked')">Danger</button>
+    <button class="btn ghost" onclick="log('ghost clicked')">Ghost</button>
+  </div>
+
+  <div class="log" id="log">// interaction log</div>
+</div>
+
+<script>
+// Minimal custom element just to prove slots work with real composition (no framework needed)
+class UiCard extends HTMLElement {
+  connectedCallback() {
+    // In a real design system this would attach shadow DOM; kept light-DOM here for demo simplicity.
+  }
+}
+customElements.define('ui-card', UiCard);
+
+function log(msg) {
+  const el = document.getElementById('log');
+  el.textContent = '> ' + msg + '  (' + new Date().toLocaleTimeString() + ')';
+}
+</script>
+</body>
+</html>

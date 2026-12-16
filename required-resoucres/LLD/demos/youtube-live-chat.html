@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube-Style Live Stream Chat</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #0f0f0f; padding: 24px; }
+  .wrap { max-width: 420px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 18px; margin-bottom: 10px; color: #fff; }
+  .chat-box { background: #181818; border-radius: 10px; height: 380px; display: flex; flex-direction: column; overflow: hidden; }
+  .messages { flex: 1; overflow-y: auto; padding: 10px; }
+  .msg { font-size: 12.5px; color: #eee; margin-bottom: 8px; line-height: 1.4; word-break: break-word; }
+  .msg .author { font-weight: 700; }
+  .msg.superchat { background: linear-gradient(90deg, #ffca28, #ff8f00); color: #1a1a1a; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
+  .msg.superchat .author { color: #1a1a1a; }
+  .jump-btn { display: none; text-align: center; padding: 6px; background: #3ea6ff; color: #fff; font-size: 11px; cursor: pointer; }
+  .jump-btn.show { display: block; }
+  .input-row { display: flex; gap: 6px; padding: 8px; background: #202020; }
+  .input-row input { flex: 1; padding: 8px; border-radius: 16px; border: none; font-size: 12px; }
+  .input-row button { padding: 8px 12px; border: none; border-radius: 16px; background: #3ea6ff; color: #fff; cursor: pointer; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔴 Live Chat — Auto-scroll & Pause-on-Read</h1>
+  <div class="chat-box">
+    <div class="messages" id="messages"></div>
+    <div class="jump-btn" id="jumpBtn" onclick="jumpToLatest()">↓ New messages — jump to latest</div>
+    <div class="input-row">
+      <input type="text" id="input" placeholder="Say something...">
+      <button onclick="sendOwnMessage()">Chat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const names = ['ffdev22', 'kubernetes_fan', 'angular_ninja', 'sre_sid', 'jfrog_watcher'];
+const sampleMessages = [
+  'this stream is fire 🔥', 'can you explain that again?', 'first time here, loving it',
+  'W content as always', 'lol', 'when is the next episode?', 'nice explanation!',
+];
+
+let autoScroll = true; // becomes false the moment the user manually scrolls up
+const messagesEl = document.getElementById('messages');
+
+function isNearBottom() {
+  return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 40;
+}
+
+// ---- The core UX problem: don't yank the user's scroll position if they're reading old messages ----
+messagesEl.addEventListener('scroll', () => {
+  autoScroll = isNearBottom();
+  document.getElementById('jumpBtn').classList.toggle('show', !autoScroll);
+});
+
+function appendMessage({ author, text, superchat }) {
+  const div = document.createElement('div');
+  div.className = `msg ${superchat ? 'superchat' : ''}`;
+  div.innerHTML = `<span class="author">${author}:</span> ${text}`;
+  messagesEl.appendChild(div);
+
+  // Cap DOM size — a real live chat can receive thousands of messages/hour; never keep them all in the DOM
+  while (messagesEl.children.length > 60) {
+    messagesEl.removeChild(messagesEl.firstChild);
+  }
+
+  if (autoScroll) {
+    messagesEl.scrollTop = messagesEl.scrollHeight; // only auto-scroll if user was already at the bottom
+  }
+}
+
+function jumpToLatest() {
+  autoScroll = true;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  document.getElementById('jumpBtn').classList.remove('show');
+}
+
+function randomIncomingMessage() {
+  const isSuperchat = Math.random() < 0.08;
+  appendMessage({
+    author: names[Math.floor(Math.random() * names.length)],
+    text: isSuperchat ? '☕ Thanks for the great content! Keep it up!' : sampleMessages[Math.floor(Math.random() * sampleMessages.length)],
+    superchat: isSuperchat,
+  });
+}
+
+function sendOwnMessage() {
+  const input = document.getElementById('input');
+  if (!input.value.trim()) return;
+  appendMessage({ author: 'you', text: input.value.trim() });
+  input.value = '';
+  autoScroll = true;
+  jumpToLatest();
+}
+
+// Simulate a high-frequency incoming message stream (like a real live stream chat)
+setInterval(randomIncomingMessage, 900);
+for (let i = 0; i < 5; i++) randomIncomingMessage();
+</script>
+</body>
+</html>

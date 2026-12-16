@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend LLD — Phase 11: Offline-First/PWA & Search Filters</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .d-expert { background: #e2d9f3; color: #3d1f6e; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .companies { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .live-demo { border: 2px solid var(--accent-soft); border-radius: 12px; margin: 14px 0 18px; overflow: hidden; background: #fff; }
+    .live-demo-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--accent-soft); font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); }
+    .live-demo iframe { width: 100%; height: 460px; border: none; display: block; }
+    details.html-source { margin: -10px 0 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    details.html-source summary { padding: 10px 14px; background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-size: 9.5pt; font-weight: 700; color: var(--accent); cursor: pointer; user-select: none; }
+    details.html-source summary:hover { background: #d6eaf8; }
+    details.html-source pre { margin: 0; border: none; border-radius: 0; max-height: 400px; overflow-y: auto; font-size: 9pt; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Frontend LLD — Phase 11</h1>
+  <p class="subtitle">Offline-First / PWA (Sync Queue) & Search with Filters/Facets</p>
+  <div class="pill-row">
+    <span class="pill">Service Worker Caching</span>
+    <span class="pill">Action Queue + Replay</span>
+    <span class="pill">Facet Counting</span>
+    <span class="pill">Combined Filter Logic</span>
+  </div>
+</div>
+
+<div class="toc">
+  <strong>Table of Contents — Phase 11</strong>
+  <ol>
+    <li><a href="#offline-first">Offline-First / PWA</a></li>
+    <li><a href="#search-filters">Search with Filters/Facets</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="offline-first">1. Offline-First / PWA</h2>
+<span class="difficulty d-expert">EXPERT</span>
+<p class="companies">Asked at: Twitter/X (offline draft tweets), Gmail (offline mode), field-service/logistics apps (Swiggy delivery partner app)</p>
+
+<h3>Problem Statement</h3>
+<p>Design an app that stays usable with no network connection: cached assets/shell load offline, user actions taken offline are queued locally, and everything syncs automatically once connectivity returns.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Service Worker as a network proxy:</strong> intercepts fetch requests and can serve cached responses when the network is unavailable — this is the browser primitive that makes offline-first possible at all.</li>
+  <li><strong>Caching strategies:</strong>
+    <ul>
+      <li><em>Cache-first:</em> serve from cache immediately, only hit network if not cached — best for static assets (app shell, JS/CSS).</li>
+      <li><em>Network-first:</em> try network, fall back to cache on failure — best for data that should be fresh when possible (a feed).</li>
+      <li><em>Stale-while-revalidate:</em> serve cache immediately AND refetch in the background to update the cache for next time — good balance of speed + freshness.</li>
+    </ul>
+  </li>
+  <li><strong>Local-first writes:</strong> every user action writes to local state/storage FIRST (so the UI updates instantly regardless of connectivity), and is queued for sync — never block the UI waiting on a network call that might not happen for hours.</li>
+  <li><strong>Sync queue + replay:</strong> queued actions are persisted (IndexedDB, since it survives across page reloads unlike in-memory state) and replayed in order once <code>online</code> fires — each replay must handle its own success/failure independently.</li>
+  <li><strong>Conflict resolution:</strong> if the same data was also changed server-side while the client was offline, the sync step needs a strategy — last-write-wins (simplest, can silently lose data), or a merge/conflict-prompt UI (more correct, more complex).</li>
+  <li><strong>Background Sync API:</strong> lets you register a sync task that the browser guarantees to run once connectivity returns, even if the user has closed the tab in the meantime (where supported).</li>
+</ul>
+
+<h3>Hands-On — Offline Action Queue with Auto-Sync on Reconnect</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — click "Go Offline", add notes, then "Go Online" to watch them auto-sync</div>
+  <iframe src="demos/offline-first-sync-queue.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>// Real service worker registration + a simple cache-first strategy
+// sw.js:
+self.addEventListener('fetch', (event) =&gt; {
+  event.respondWith(
+    caches.match(event.request).then((cached) =&gt; cached || fetch(event.request))
+  );
+});
+
+// app.js — local-first write + queued sync:
+function addNote(text) {
+  const note = { id: crypto.randomUUID(), text, status: 'pending' };
+  saveLocally(note);              // instant UI update, works with zero connectivity
+  queueForSync(note);
+}
+
+window.addEventListener('online', flushQueue); // replay everything once connectivity returns
+
+async function flushQueue() {
+  const pending = await getPendingActions();
+  for (const action of pending) {
+    try {
+      await api.sync(action);
+      markSynced(action.id);
+    } catch {
+      // leave it pending — will retry on the NEXT online event or next flush attempt
+    }
+  }
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How do you detect "online" reliably?</strong> <code>navigator.onLine</code> only reflects OS-level network adapter state, not actual internet reachability — combine it with an actual lightweight health-check request (e.g. ping a tiny endpoint) for a trustworthy signal.</li>
+  <li><strong>What happens if two queued actions conflict (edit the same record twice while offline, then a server-side edit also happened)?</strong> Needs an explicit conflict-resolution policy — timestamp-based last-write-wins is simplest but can silently drop a real edit; version vectors / explicit merge UI are more correct but far more complex.</li>
+  <li><strong>Why IndexedDB and not localStorage for the sync queue?</strong> IndexedDB supports structured data, larger storage limits, and async access without blocking the main thread — localStorage is synchronous and would jank the UI for larger queues.</li>
+</ul>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="search-filters">2. Search with Filters/Facets</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+<p class="companies">Asked at: Amazon, Flipkart, Myntra — any e-commerce/catalog search experience</p>
+
+<h3>Problem Statement</h3>
+<p>Build a product search/listing UI with a free-text query plus multiple filter facets (category, price range) that combine with AND logic, where each facet option also shows a live count of how many results it would produce.</p>
+
+<h3>Core Concepts</h3>
+<ul>
+  <li><strong>Combined filter function:</strong> one function applies ALL active filters together (text match AND category AND price range) rather than separate filter passes that are harder to reason about and keep in sync.</li>
+  <li><strong>Facet counts exclude their OWN dimension:</strong> to show "Electronics (4)" next to a category checkbox, you compute results using every filter EXCEPT category, then count how many of those match "Electronics" — if you included the category filter itself in that count, selecting a category would make its own count look wrong/frozen.</li>
+  <li><strong>URL-synced filter state:</strong> filters should live in the URL query string (<code>?category=Electronics&amp;price=under-50</code>) so results are shareable/bookmarkable and survive a refresh.</li>
+  <li><strong>Debounce the free-text query:</strong> same debounce concept as Autocomplete (Phase 7) — don't refilter/refetch on every keystroke.</li>
+  <li><strong>Client-side vs server-side filtering:</strong> this demo filters an in-memory array client-side (fine for small catalogs); real e-commerce scale pushes filtering to a search backend (Elasticsearch/Algolia-style) which also computes facet counts server-side far more efficiently than scanning arrays client-side.</li>
+</ul>
+
+<h3>Hands-On — Multi-Facet Filtering with Live Counts</h3>
+<div class="live-demo">
+  <div class="live-demo-header">▶ Live Demo — select a category, notice the price-range counts update to reflect it</div>
+  <iframe src="demos/search-filters-facets.html" loading="lazy"></iframe>
+</div>
+
+<details class="html-source">
+<summary>📋 Complete HTML Source — Copy this in interview</summary>
+<pre><code>function applyFilters(items, filters) {
+  return items.filter(p =&gt;
+    (!filters.query || p.name.toLowerCase().includes(filters.query.toLowerCase())) &amp;&amp;
+    (!filters.category || p.category === filters.category) &amp;&amp;
+    (!filters.priceRange || matchesRange(p.price, filters.priceRange))
+  );
+}
+
+// Facet count for "category" ignores the category filter itself, so its own counts stay meaningful
+function facetCounts(dimension, allFilters, items) {
+  const otherFilters = { ...allFilters, [dimension]: null };
+  const baseResults = applyFilters(items, otherFilters);
+  return getOptionsFor(dimension).map(option =&gt; ({
+    label: option,
+    count: baseResults.filter(p =&gt; matchesOption(p, dimension, option)).length,
+  }));
+}</code></pre>
+</details>
+
+<h3>Interview Follow-ups</h3>
+<ul>
+  <li><strong>How does this scale to a catalog with millions of items?</strong> Push filtering + facet aggregation to a dedicated search engine (Elasticsearch/Algolia/OpenSearch) — client only ever renders a paginated result page + facet counts returned by the backend, never scans the full catalog itself.</li>
+  <li><strong>How do you support multi-select within one facet (e.g. Electronics AND Furniture)?</strong> Store each facet's selection as an array/Set instead of a single value, and change the per-item check to "category is IN the selected set" (OR within a facet, AND across facets — a very common real-world combination).</li>
+  <li><strong>How do you keep facet counts fast if computed client-side on a large-ish array?</strong> Precompute an inverted index (value → matching item ids) once per dataset load, so counting becomes a set-intersection instead of a full array scan per facet per render.</li>
+</ul>
+
+<div class="nav-links">
+  <a href="lld-phase10-form-wizard-microfrontend.html">← Phase 10: Form Wizard &amp; Micro-Frontend Architecture</a>
+  <a href="lld-phase12-theming-infinite-scroll.html">Phase 12: Theming &amp; Infinite Scroll →</a>
+</div>
+
+</main>
+</body>
+</html>

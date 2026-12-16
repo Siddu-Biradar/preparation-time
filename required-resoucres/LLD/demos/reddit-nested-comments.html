@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reddit-Style Nested Comments</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 24px; }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 14px; color: #333; }
+  .comment { position: relative; margin: 10px 0; }
+  .comment-body { background: #fff; border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .meta { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .meta strong { color: #1a5276; }
+  .text { font-size: 13px; color: #222; margin-bottom: 6px; }
+  .actions { font-size: 11px; display: flex; gap: 12px; }
+  .actions span { cursor: pointer; color: #4a90d9; user-select: none; }
+  .actions .vote { color: #555; }
+  .children { margin-left: 22px; border-left: 2px solid #e2e2e2; padding-left: 12px; margin-top: 6px; }
+  .collapsed .children { display: none; }
+  .reply-box { display: none; margin-top: 6px; }
+  .reply-box.open { display: flex; gap: 6px; }
+  .reply-box input { flex: 1; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; }
+  .reply-box button { padding: 6px 10px; border: none; background: #4a90d9; color: #fff; border-radius: 6px; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💬 Nested Comments (Recursive Tree)</h1>
+  <div id="thread"></div>
+</div>
+
+<script>
+// ---- Data model: a comment TREE (each comment has a `replies` array = same shape, recursively) ----
+let idSeq = 100;
+const thread = [
+  {
+    id: 1, author: 'sid_dev', text: 'This LLD series is exactly what I needed before interviews.', votes: 12, collapsed: false,
+    replies: [
+      { id: 2, author: 'priya_k', text: 'Agreed! The recursive rendering part is the trickiest bit.', votes: 5, collapsed: false, replies: [
+        { id: 4, author: 'sid_dev', text: 'Yep — same render function calls itself for each reply.', votes: 3, collapsed: false, replies: [] },
+      ] },
+    ],
+  },
+  {
+    id: 3, author: 'arjun_r', text: 'How do you handle deeply nested threads on mobile width?', votes: 2, collapsed: false,
+    replies: [],
+  },
+];
+
+// ---- The core LLD idea: ONE recursive render function handles infinite depth ----
+function renderComment(comment) {
+  const hasReplies = comment.replies.length &gt; 0;
+  return `
+    <div class="comment ${comment.collapsed ? 'collapsed' : ''}" data-id="${comment.id}">
+      <div class="comment-body">
+        <div class="meta"><strong>${comment.author}</strong> &middot; ${comment.votes} points</div>
+        <div class="text">${comment.text}</div>
+        <div class="actions">
+          <span class="vote" onclick="vote(${comment.id}, 1)">▲</span>
+          <span class="vote" onclick="vote(${comment.id}, -1)">▼</span>
+          <span onclick="toggleReplyBox(${comment.id})">Reply</span>
+          ${hasReplies ? `<span onclick="toggleCollapse(${comment.id})">${comment.collapsed ? 'Expand' : 'Collapse'} (${countReplies(comment)})</span>` : ''}
+        </div>
+        <div class="reply-box" id="reply-${comment.id}">
+          <input type="text" placeholder="Write a reply..." id="input-${comment.id}">
+          <button onclick="addReply(${comment.id})">Post</button>
+        </div>
+      </div>
+      ${hasReplies ? `<div class="children">${comment.replies.map(renderComment).join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function countReplies(comment) {
+  return comment.replies.reduce((sum, r) => sum + 1 + countReplies(r), 0);
+}
+
+// ---- Find a comment anywhere in the tree by id (recursive search) ----
+function findComment(id, nodes = thread) {
+  for (const node of nodes) {
+    if (node.id === id) return node;
+    const found = findComment(id, node.replies);
+    if (found) return found;
+  }
+  return null;
+}
+
+function render() {
+  document.getElementById('thread').innerHTML = thread.map(renderComment).join('');
+}
+
+function vote(id, delta) {
+  findComment(id).votes += delta;
+  render();
+}
+
+function toggleCollapse(id) {
+  const c = findComment(id);
+  c.collapsed = !c.collapsed;
+  render();
+}
+
+function toggleReplyBox(id) {
+  render(); // re-render first to reset any other open boxes
+  document.getElementById(`reply-${id}`).classList.add('open');
+}
+
+function addReply(parentId) {
+  const input = document.getElementById(`input-${parentId}`);
+  const text = input.value.trim();
+  if (!text) return;
+  const parent = findComment(parentId);
+  parent.replies.push({ id: ++idSeq, author: 'you', text, votes: 0, collapsed: false, replies: [] });
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

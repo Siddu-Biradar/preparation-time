@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helm for Backend &amp; Full-Stack Engineers — Fundamentals &amp; Theory</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    :root {
+      --bg: #f4f1ea; --paper: #fffdf8; --ink: #1d1d1b; --muted: #5c584f;
+      --line: #d8d0c3; --accent: #1a5276; --accent-soft: #d6eaf8;
+      --warning: #7a3a12; --warning-soft: #f7e7dd; --code: #f3efe7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; font-family: "Georgia", "Times New Roman", serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 11.4pt; }
+    main { max-width: 940px; margin: 0 auto; background: var(--paper); padding: 28px 34px 44px; }
+    h1, h2, h3, h4 { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.2; margin: 0 0 10px; color: #1a2530; }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin-bottom: 8px; }
+    h2 { font-size: 18pt; margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line); }
+    h3 { font-size: 14pt; margin-top: 20px; }
+    h4 { font-size: 11.5pt; margin-top: 14px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 22px; padding: 0; }
+    li { margin: 0 0 6px; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+    pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 9.6pt; line-height: 1.45; margin: 10px 0 14px; }
+    code { background: var(--code); padding: 2px 5px; border-radius: 4px; font-size: 9.6pt; }
+    pre code { background: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 10.4pt; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { background: #eaf2f8; font-family: "Avenir Next", sans-serif; font-weight: 700; }
+    .hero { padding: 18px 18px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, #f9f6f0 0%, #edf3f7 100%); border-radius: 14px; margin-bottom: 22px; }
+    .subtitle { font-family: "Avenir Next", sans-serif; color: var(--muted); font-size: 11.2pt; margin-bottom: 12px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); color: #1a3d5c; font-family: "Avenir Next", sans-serif; font-size: 9.4pt; border: 1px solid #b3d4e8; }
+    .callout { border-left: 4px solid var(--accent); background: #f0f7fc; padding: 10px 12px; margin: 12px 0 16px; border-radius: 0 8px 8px 0; }
+    .warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .toc { background: #f9f7f3; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin-bottom: 4px; }
+    .difficulty { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; font-family: "Avenir Next", sans-serif; }
+    .d-easy { background: #d4edda; color: #155724; }
+    .d-medium { background: #fff3cd; color: #856404; }
+    .d-hard { background: #f8d7da; color: #721c24; }
+    .nav-links { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-links a { color: var(--accent); text-decoration: none; font-family: "Avenir Next", sans-serif; font-weight: 600; }
+    .tag { font-size: 9pt; color: var(--muted); margin-top: 4px; }
+    .not-devops { border-left-color: #7a3a12; background: #f7e7dd; }
+  </style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>Helm for Backend &amp; Full-Stack Engineers</h1>
+  <p class="subtitle">Fundamentals &amp; Theory, End-to-End — what YOU need to read/modify a chart, ship a value change, and deploy it safely (not cluster/infra administration)</p>
+  <div class="pill-row">
+    <span class="pill">Chart / Release / Repo</span>
+    <span class="pill">values.yaml</span>
+    <span class="pill">Templating Language</span>
+    <span class="pill">Umbrella &amp; Subcharts</span>
+    <span class="pill">Values Precedence</span>
+    <span class="pill">Install / Upgrade / Rollback</span>
+    <span class="pill">Hooks</span>
+    <span class="pill">Debugging Playbook</span>
+  </div>
+</div>
+
+<div class="callout not-devops">
+<strong>🎯 Scope of this guide:</strong> Written for a <strong>Backend/Full-Stack developer</strong> who needs to work with Helm charts that already exist (e.g. change an image registry path, add an env var, bump a replica count) — NOT a from-scratch Helm chart author or cluster admin deep-dive. You WILL find exactly what you need to: read a chart's structure, understand where a value actually comes from, safely preview a change before applying it, and roll back if something breaks — the things a backend engineer touching Helm-deployed services needs to know.
+</div>
+
+<div class="toc">
+  <strong>Table of Contents</strong>
+  <ol>
+    <li><a href="#why-helm">Why Helm? The Problem It Solves</a></li>
+    <li><a href="#core-concepts">Core Concepts — Chart, Release, Repository, Values</a></li>
+    <li><a href="#chart-anatomy">Anatomy of a Chart</a></li>
+    <li><a href="#templating">The Templating Language (the part that looks scary but isn't)</a></li>
+    <li><a href="#values-precedence">Values &amp; Override Precedence</a></li>
+    <li><a href="#umbrella-subcharts">Umbrella Charts &amp; Subcharts</a></li>
+    <li><a href="#helm2-vs-helm3">Helm 2 vs Helm 3 (why there's no "Tiller" anymore)</a></li>
+    <li><a href="#release-lifecycle">The Release Lifecycle — install / upgrade / rollback / uninstall</a></li>
+    <li><a href="#repos-deps">Chart Repositories &amp; Dependencies</a></li>
+    <li><a href="#hooks">Hooks (pre-install, post-upgrade, etc.)</a></li>
+    <li><a href="#cli-commands">Daily-Driver CLI Commands</a></li>
+    <li><a href="#debug-playbook">Debugging a Broken Helm Deploy — Playbook</a></li>
+    <li><a href="#further-learning">Further Learning</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="why-helm">1. Why Helm? The Problem It Solves</h2>
+<span class="difficulty d-easy">EASY</span>
+
+<p>Kubernetes only understands raw YAML manifests — Deployment, Service, Ingress, ConfigMap, Secret, and so on. If you had to hand-write a full set of these per microservice, per environment (dev, staging, 8 different customer clusters), you'd end up with hundreds of near-duplicate YAML files differing only in an image tag, a replica count, or a hostname. Two problems fall out of this:</p>
+<ul>
+  <li><strong>Duplication</strong> — the same Deployment shape copy-pasted per service and per environment, drifting out of sync over time.</li>
+  <li><strong>No safe update/rollback story</strong> — <code>kubectl apply -f</code> has no built-in concept of "this is revision 12 of this release, revision 11 looked like X" — if a change breaks things, there's no one command to go back.</li>
+</ul>
+<p><strong>Helm is a package manager for Kubernetes.</strong> It solves both problems:</p>
+<ul>
+  <li><strong>Templating</strong> — write the Deployment/Service/Ingress shape <em>once</em> as a template with placeholders (<code>{{ .Values.image.repository }}</code>), then feed in different values per environment instead of duplicating the whole file.</li>
+  <li><strong>Packaging</strong> — a chart bundles all the templates + metadata + default values as one versioned unit, the same way an npm package bundles JS code + a package.json.</li>
+  <li><strong>Release tracking</strong> — every <code>helm upgrade</code> creates a new numbered revision; <code>helm rollback</code> reverts to any prior one in a single command.</li>
+</ul>
+
+<div class="callout">
+<strong>One-sentence summary to say out loud in an interview:</strong> "Helm turns a directory of Kubernetes YAML into a parameterized, versioned, installable package — so the same chart can be deployed to many environments with different values, and every deploy is a trackable, revertible release."</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="core-concepts">2. Core Concepts — Chart, Release, Repository, Values</h2>
+<span class="difficulty d-easy">EASY</span>
+
+<table>
+  <tr><th>Term</th><th>What it is</th><th>Analogy</th></tr>
+  <tr><td><strong>Chart</strong></td><td>A directory (or packaged <code>.tgz</code>) containing templates + <code>Chart.yaml</code> metadata + default <code>values.yaml</code>. The "package".</td><td>An npm package / a class definition</td></tr>
+  <tr><td><strong>Release</strong></td><td>One deployed, named instance of a chart in a cluster/namespace, with its own revision history.</td><td>An installed npm package's running app / an object instance</td></tr>
+  <tr><td><strong>Repository</strong></td><td>An HTTP(S) location (or, as in this workspace, a local <code>file://</code> path) that Helm can fetch/publish charts from.</td><td>npm registry / Artifactory</td></tr>
+  <tr><td><strong>Values</strong></td><td>The YAML data fed into a chart's templates at render time — combined from multiple layered sources (see §5).</td><td>Config/environment variables for the package</td></tr>
+</table>
+
+<p>You can install the <em>same chart</em> multiple times, as different named releases, with different values — e.g. one release per customer environment, exactly like this workspace's <code>dash-chart</code> being installed once per customer/cluster with a different <code>env-config</code> values overlay each time.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="chart-anatomy">3. Anatomy of a Chart</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<pre><code>di-jfrog/                       # a real subchart in this workspace
+├── Chart.yaml                  # metadata: name, version, appVersion, type
+├── values.yaml                 # default values fed into templates
+├── .helmignore                 # like .gitignore, for chart packaging
+└── templates/
+    ├── _helpers.tpl            # reusable named template snippets (helper functions)
+    ├── deployment.yaml         # renders to a k8s Deployment
+    ├── service.yaml            # renders to a k8s Service
+    ├── ingress.yaml            # renders to a k8s Ingress
+    ├── autoscale.yaml          # renders to a HorizontalPodAutoscaler
+    └── NOTES.txt               # printed to the terminal after install/upgrade</code></pre>
+
+<table>
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>Chart.yaml</code></td><td>Chart identity — <code>name</code>, <code>version</code> (chart's own version), <code>appVersion</code> (the app it deploys), <code>type</code> (<code>application</code> or <code>library</code>), and — for umbrella charts — a <code>dependencies:</code> list of subcharts.</td></tr>
+  <tr><td><code>values.yaml</code></td><td>The chart's own default values. Every key here is reachable inside templates as <code>.Values.&lt;key&gt;</code>.</td></tr>
+  <tr><td><code>templates/*.yaml</code></td><td>Kubernetes manifests written with Go template syntax (<code>{{ }}</code>) instead of static values. One file usually = one k8s resource kind.</td></tr>
+  <tr><td><code>templates/_helpers.tpl</code></td><td>Filename starting with <code>_</code> is NOT rendered as its own manifest — it only holds <code>{{- define "name" -}}...{{- end -}}</code> blocks, reusable via <code>{{ include "name" . }}</code> elsewhere. Think of it as a shared functions file.</td></tr>
+  <tr><td><code>templates/NOTES.txt</code></td><td>Plain text (with templating allowed) printed to your terminal right after install/upgrade — used for "here's how to access your app" instructions.</td></tr>
+</table>
+
+<div class="callout">
+<strong>Real example from this workspace:</strong> <code>deployments/charts/di-jfrog/templates/_helpers.tpl</code> defines <code>di-jfrog.fullname</code>, <code>di-jfrog.labels</code>, etc. Every other template in that chart calls <code>{{ include "di-jfrog.labels" . }}</code> instead of repeating the same 5 lines of label YAML in every file — classic DRY, just expressed as Helm's template functions instead of code.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="templating">4. The Templating Language</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<p>Helm templates are plain YAML files with <strong>Go template</strong> syntax mixed in. The syntax looks unusual at first but only has a handful of building blocks you'll actually use:</p>
+
+<pre><code># 1. Simple value substitution
+image: "{{ .Values.jfrog.image.repository }}:{{ .Values.jfrog.image.tag }}"
+
+# 2. Pipelines — pass a value through one or more functions, left to right
+name: {{ .Values.jfrog.nameOverride | default .Chart.Name | trunc 63 | trimSuffix "-" }}
+
+# 3. Conditionals
+{{- if .Values.jfrog.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+{{- end }}
+
+# 4. Loops
+{{- range .Values.jfrog.ingress.hosts }}
+  - host: {{ .host }}
+{{- end }}
+
+# 5. Scope shifting — "with" temporarily changes what "." refers to
+{{- with .Values.jfrog.resources }}
+resources:
+  {{- toYaml . | nindent 12 }}
+{{- end }}
+
+# 6. Calling a reusable named template (defined in _helpers.tpl)
+labels:
+  {{- include "di-jfrog.labels" . | nindent 4 }}</code></pre>
+
+<table>
+  <tr><th>Symbol/keyword</th><th>Meaning</th></tr>
+  <tr><td><code>.Values</code></td><td>The merged values object (see §5 for how it's merged).</td></tr>
+  <tr><td><code>.Chart</code></td><td>Contents of <code>Chart.yaml</code> (<code>.Chart.Name</code>, <code>.Chart.Version</code>...).</td></tr>
+  <tr><td><code>.Release</code></td><td>Info about this install/upgrade — <code>.Release.Name</code>, <code>.Release.Namespace</code>, <code>.Release.IsUpgrade</code>.</td></tr>
+  <tr><td><code>{{- ... -}}</code></td><td>The <code>-</code> trims surrounding whitespace/newlines so the rendered YAML doesn't end up with stray blank lines.</td></tr>
+  <tr><td><code>|</code> (pipe)</td><td>Passes the left-hand value into the function on the right — same mental model as a Unix shell pipe.</td></tr>
+  <tr><td><code>include</code> vs <code>template</code></td><td><code>include</code> returns a string you can further pipe (e.g. into <code>nindent</code>) — almost always what you want; <code>template</code> writes directly and can't be piped.</td></tr>
+</table>
+
+<div class="callout">
+<strong>Real example you'll actually touch for a registry-path change:</strong> <code>di-jfrog/templates/deployment.yaml</code>:
+<pre><code>image: "{{ .Values.jfrog.image.repository | replace "OLD_REGISTRY" $registry | replace "OLD_REGISTRY_2" $registry }}"</code></pre>
+This takes whatever <code>image.repository</code> resolves to, and string-replaces known old registry prefixes with a computed <code>$registry</code> variable — so updating this one <code>replace</code> chain (plus the underlying <code>values.yaml</code> default) is most of what a "point charts at the new JFrog registry" change actually is.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="values-precedence">5. Values &amp; Override Precedence</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<p>This is the single most important thing to internalize before changing any value in a real deployment — the value a template actually sees is rarely "just what's in <code>values.yaml</code>". Helm merges values from multiple sources, and <strong>later/more-specific sources win</strong>:</p>
+
+<ol>
+  <li>Chart's own <code>values.yaml</code> (the built-in defaults, lowest priority)</li>
+  <li>Parent/umbrella chart's <code>values.yaml</code>, under the subchart's key (e.g. <code>dash-chart/values.yaml</code>'s <code>jfrog:</code> block feeds into the <code>di-jfrog</code> subchart)</li>
+  <li><code>-f</code> / <code>--values</code> file(s) passed at install/upgrade time, in the order given (e.g. an <code>env-config/unicredit/prod/values.yaml</code> overlay)</li>
+  <li><code>--set key=value</code> flags on the command line (highest priority, wins over everything above)</li>
+</ol>
+
+<pre><code># Each -f layered on top of the previous; --set wins over all of them
+helm upgrade --install dash-chart ./dash-chart \
+  -f dash-chart/env-config/environment-common/mt-shared.yaml \
+  -f dash-chart/env-config/unicredit/prod/values.yaml \
+  --set jfrog.image.tag=1.4.2 \
+  -n dash</code></pre>
+
+<div class="callout warning">
+<strong>Common mistake:</strong> editing a subchart's <code>values.yaml</code> and being confused when the running pod doesn't change. If an umbrella chart or an env-config overlay sets the same key, that layer wins. Always check <em>every</em> layer for a given key, not just the file you remember editing — use <code>helm get values &lt;release&gt; -n &lt;namespace&gt; --all</code> to see the final, fully-merged values actually in effect for a running release.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="umbrella-subcharts">6. Umbrella Charts &amp; Subcharts</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<p>A chart's <code>Chart.yaml</code> can declare other charts as <strong>dependencies</strong> — this is how one "umbrella" chart composes many independent microservice charts into a single deployable release. This workspace's <code>dash-chart</code> is exactly this pattern, composing 20+ subcharts:</p>
+
+<pre><code># dash-chart/Chart.yaml (excerpt)
+dependencies:
+  - name: di-jfrog
+    version: 2.0.0
+    repository: file://../deployments/charts/di-jfrog
+    condition: global.extraServiceFlags.jfrog   # only installed if this is true</code></pre>
+
+<ul>
+  <li><strong>condition</strong> — a boolean value path; if it resolves false, that subchart (and all its resources) is skipped entirely from the release. This is how a service can be turned on/off per environment without deleting the chart from the umbrella.</li>
+  <li><strong>Passing values down</strong> — anything set under a top-level key matching the subchart's name in the umbrella's <code>values.yaml</code> (e.g. a top-level <code>jfrog:</code> block) is passed down and merged into that subchart's own values.</li>
+  <li><strong>global values</strong> — anything under a <code>global:</code> key is visible to <em>every</em> subchart, unmodified — used for cluster-wide settings like the default image registry, Mongo host, or Jaeger tracing config that every microservice needs.</li>
+</ul>
+
+<div class="callout">
+<strong>Interview framing:</strong> "An umbrella chart doesn't contain application logic itself — it's a composition layer. Each subchart stays independently installable/testable, but the umbrella lets you deploy the whole platform (or a customer-specific subset, via conditions) as one Helm release with one shared values contract."</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="helm2-vs-helm3">7. Helm 2 vs Helm 3 (why there's no "Tiller" anymore)</h2>
+<span class="difficulty d-easy">EASY</span>
+
+<p>You'll sometimes see older docs/blogs mention <strong>Tiller</strong> — a server-side component Helm 2 required running inside the cluster with broad (often cluster-admin) permissions, which was a well-known security concern. <strong>Helm 3 removed Tiller entirely</strong> — the <code>helm</code> CLI now talks directly to the Kubernetes API server using your own kubeconfig credentials, the same way <code>kubectl</code> does. Release state (revision history) is stored as Secrets in the target namespace instead of in a separate Tiller-managed store. If you only ever use the <code>helm</code> v3 CLI (what this workspace uses, per its README badge — <code>Helm v2.0.0</code> chart version, but Helm v3.x tooling), you don't need to think about Tiller at all — it's purely useful historical context for interviews.</p>
+
+<div class="callout">
+<strong>Don't confuse two different "2"/"3" numbers:</strong> "Helm 2 vs Helm 3" refers to the <em>Helm tool/CLI</em> major version (Tiller vs no-Tiller). A chart's own <code>version: 2.0.0</code> in <code>Chart.yaml</code> is unrelated — that's just this particular chart's own semantic version, chosen by its maintainers.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="release-lifecycle">8. The Release Lifecycle — install / upgrade / rollback / uninstall</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<pre><code># First-time install — creates release "dash-chart" in namespace "dash"
+helm install dash-chart ./dash-chart -n dash --create-namespace
+
+# Upgrade an existing release (or install if it doesn't exist yet) — the command
+# actually used by this workspace's ./deploy.sh
+helm upgrade --install dash-chart ./dash-chart -n dash -f my-values.yaml
+
+# See revision history
+helm history dash-chart -n dash
+
+# Roll back to a previous revision if the new one broke something
+helm rollback dash-chart 4 -n dash
+
+# See what's actually deployed right now (values, manifests, status)
+helm get values dash-chart -n dash --all
+helm get manifest dash-chart -n dash
+helm status dash-chart -n dash
+
+# Remove the release entirely (deletes all its k8s resources)
+helm uninstall dash-chart -n dash</code></pre>
+
+<div class="callout">
+<strong>Why "upgrade --install" instead of separate install/upgrade calls:</strong> It's idempotent — safe to run in a CI/CD pipeline on every deploy, whether the release already exists or not, without a branch in your script checking "does this release exist yet?" first.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="repos-deps">9. Chart Repositories &amp; Dependencies</h2>
+<span class="difficulty d-medium">MEDIUM</span>
+
+<pre><code># Add and refresh a chart repository (like adding an npm registry)
+helm repo add mycompany https://charts.mycompany.com
+helm repo update
+
+# Search available charts
+helm search repo mycompany
+
+# Pull a chart's dependencies (fetches everything listed under Chart.yaml's
+# dependencies: into charts/*.tgz) — needed before install/template/package
+# if dependencies aren't already vendored
+helm dependency update ./dash-chart
+helm dependency build ./dash-chart   # like `npm ci` — uses the Chart.lock, no re-resolving
+
+# Package a chart (and its subcharts) into a distributable .tgz, and publish it
+helm package ./dash-chart
+helm push dash-chart-2.0.0.tgz oci://my-registry/charts   # or `helm repo` push, depending on repo type</code></pre>
+
+<p>This workspace's <code>./publish.sh</code> is exactly this: it packages the umbrella chart plus every subchart and pushes them to the platform's Helm chart repository, so other pipelines/clusters can pull a specific published version rather than always deploying from source.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="hooks">10. Hooks (pre-install, post-upgrade, etc.)</h2>
+<span class="difficulty d-hard">HARD</span>
+
+<p>Hooks let a chart run a Job (or other resource) at a specific point in the release lifecycle — e.g. a database migration before the new app version starts, or a smoke test after upgrade completes.</p>
+
+<pre><code>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration
+  annotations:
+    "helm.sh/hook": pre-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    spec:
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["./migrate"]
+      restartPolicy: Never</code></pre>
+
+<table>
+  <tr><th>Hook</th><th>Fires</th></tr>
+  <tr><td><code>pre-install</code> / <code>post-install</code></td><td>Before/after all resources are created on first install</td></tr>
+  <tr><td><code>pre-upgrade</code> / <code>post-upgrade</code></td><td>Before/after resources are updated on upgrade</td></tr>
+  <tr><td><code>pre-rollback</code> / <code>post-rollback</code></td><td>Before/after a rollback</td></tr>
+  <tr><td><code>pre-delete</code> / <code>post-delete</code></td><td>Before/after uninstall</td></tr>
+</table>
+
+<div class="callout">
+<strong>Interview point:</strong> Hook resources are NOT tracked as part of the normal release manifest diffing — they're created, run, and (depending on <code>hook-delete-policy</code>) cleaned up outside the normal template lifecycle. This is why a stuck/failed migration Job can block an otherwise-successful upgrade until it's manually cleaned up.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="cli-commands">11. Daily-Driver CLI Commands</h2>
+<span class="difficulty d-easy">EASY</span>
+
+<pre><code>helm lint ./my-chart                       # validate chart syntax/best practices, no cluster needed
+helm template ./my-chart -f values.yaml     # render manifests locally — see EXACT YAML before applying
+helm install --dry-run --debug rel ./chart  # simulate against the real cluster API (no resources created)
+helm upgrade --install rel ./chart -n ns    # the actual deploy command
+helm list -n ns                            # list releases in a namespace
+helm status rel -n ns                      # current status + last NOTES.txt output
+helm get values rel -n ns --all            # fully-merged values actually in effect
+helm get manifest rel -n ns                # fully-rendered YAML actually applied
+helm history rel -n ns                     # revision history
+helm rollback rel &lt;revision&gt; -n ns          # revert to a prior revision
+helm uninstall rel -n ns                   # remove the release</code></pre>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="debug-playbook">12. Debugging a Broken Helm Deploy — Playbook</h2>
+<span class="difficulty d-hard">HARD</span>
+
+<p>The most common real-world scenario: "I changed a value and the deploy failed, or the pod is unhealthy — what do I check, in order?"</p>
+
+<ol>
+  <li><strong>Validate the chart renders at all:</strong> <code>helm lint ./chart</code> — catches YAML/schema mistakes before anything touches the cluster.</li>
+  <li><strong>Render locally and read the exact output:</strong> <code>helm template ./chart -f values.yaml | less</code> — confirm the value you changed actually appears where you expect (e.g. grep for the new image path).</li>
+  <li><strong>Dry-run against the real cluster:</strong> <code>helm upgrade --install rel ./chart -n ns --dry-run --debug</code> — catches API-level validation errors (bad field names, invalid enum values) without changing anything.</li>
+  <li><strong>Check what's actually deployed vs. what you think you deployed:</strong> <code>helm get values rel -n ns --all</code> — confirm no other values layer (umbrella chart, env-config overlay) is silently overriding your change (see §5).</li>
+  <li><strong>If the upgrade "succeeded" but the pod is unhealthy:</strong> that's now a plain Kubernetes debugging problem, not a Helm one — <code>kubectl describe pod</code> (check Events for <code>ImagePullBackOff</code>/<code>CrashLoopBackOff</code>) and <code>kubectl logs</code>.</li>
+  <li><strong>If the upgrade itself failed/hung:</strong> <code>helm history rel -n ns</code> to see the last good revision, then <code>helm rollback rel &lt;last-good&gt; -n ns</code> to restore service immediately, and investigate the failed revision's rendered manifest afterward with <code>helm get manifest</code> (works even for a failed/superseded revision by number).</li>
+</ol>
+
+<div class="callout warning">
+<strong>Classic gotcha:</strong> a value change "did nothing" — 9 times out of 10 this is the values-precedence issue from §5 (another layer overriding your edit), not a Helm bug. Always confirm with <code>helm get values --all</code> before assuming templating logic is broken.</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<h2 id="further-learning">13. Further Learning</h2>
+<span class="difficulty d-easy">EASY</span>
+
+<p><strong>Official docs (most reliable, always current):</strong></p>
+<ul>
+  <li><a href="https://helm.sh/docs/intro/quickstart/">Helm Quickstart Guide</a> — hands-on, covers install/upgrade/values exactly as above.</li>
+  <li><a href="https://helm.sh/docs/chart_template_guide/getting_started/">Helm Chart Template Guide</a> — deeper dive into the templating language from §4.</li>
+</ul>
+<p><strong>Video learning:</strong> rather than link a specific video (links go stale and can't be verified from here), search YouTube for these — they're well-known, consistently solid channels for this exact topic:</p>
+<ul>
+  <li><code>"TechWorld with Nana Helm tutorial"</code> — a full beginner-to-intermediate Helm course covering charts, values, and umbrella/subchart patterns.</li>
+  <li><code>"freeCodeCamp Kubernetes Helm crash course"</code> — broader Kubernetes + Helm fundamentals if Kubernetes itself also needs reinforcing.</li>
+</ul>
+<p><strong>Best practical exercise:</strong> run <code>helm lint</code> and <code>helm template</code> against a real chart in this workspace (e.g. <code>deployments/charts/di-jfrog</code> in <code>bdg-sw-devx-di-deploy</code>) and compare the rendered output to its <code>values.yaml</code> — seeing your own chart render teaches the values→template relationship faster than any generic tutorial.</p>
+
+<div class="nav-links">
+  <a href="../kubernetes/kubernetes-visual-cheatsheet.html">← Kubernetes Visual Cheatsheet</a>
+  <a href="../docker/docker-phase1-fundamentals-theory.html">Back to Docker Part 1 →</a>
+</div>
+
+</main>
+</body>
+</html>
